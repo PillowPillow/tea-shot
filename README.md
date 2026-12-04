@@ -112,7 +112,7 @@ pmset -g assertions | grep -A1 TeaShot
 
 ## Automation
 
-TeaShot can be driven by scripts, hooks and other tools, so the Mac stays awake exactly as long as an agent is working. Turn on **Automatic listening** in Settings first: it is off by default, and no command can turn it on for you. While it is off, `hold`, `start` and `extend` are refused. `release` and `stop` always work.
+TeaShot can be driven by scripts, hooks and other tools, so the Mac stays awake exactly as long as an agent is working. **Automatic listening** is on by default. You can turn it off from the menu (<kbd>⌘L</kbd>) or in Settings, and no command can turn it back on. While it is off, `hold`, `start` and `extend` are refused. `release` and `stop` always work.
 
 Everything goes through `teashot://` URLs. Open them with `open -g` so TeaShot does not take focus:
 
