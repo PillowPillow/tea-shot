@@ -32,11 +32,11 @@ nonisolated enum URLCommand: Equatable, Sendable {
             guard let id = Self.validID(value("id")) else { return nil }
             self = .release(id: id)
         case "start":
-            guard let raw = value("minutes") else {
+            guard let item = items.first(where: { $0.name == "minutes" }) else {
                 self = .start(nil)
                 return
             }
-            guard let minutes = Int(raw), minutes > 0,
+            guard let minutes = item.value.flatMap({ Int($0) }), minutes > 0,
                 minutes <= Int.max / 60,
                 SleepGuard.presets.contains(.seconds(minutes * 60))
             else { return nil }
