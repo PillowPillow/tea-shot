@@ -1,0 +1,37 @@
+#!/bin/sh
+# teashot: control TeaShot from the command line.
+# Ships as TeaShot.app/Contents/Resources/teashot (the Homebrew cask links it into the PATH).
+# Only on launches TeaShot: the other commands do nothing when it is not running.
+usage() {
+  echo "usage: teashot hold|release ID [TTL] | on [MIN] | extend | off" >&2
+  exit 2
+}
+# ID: 1 to 64 of a-z, 0-9, dot, underscore, dash (letters spelled out so no locale widens the range).
+valid_id() {
+  case "$1" in
+    '' | *[!abcdefghijklmnopqrstuvwxyz0123456789._-]*) return 1 ;;
+  esac
+  [ "${#1}" -le 64 ]
+}
+# TTL: whole seconds from 10 to 43200.
+valid_ttl() {
+  case "$1" in
+    '' | *[!0123456789]*) return 1 ;;
+  esac
+  [ "${#1}" -le 5 ] && [ "$1" -ge 10 ] && [ "$1" -le 43200 ]
+}
+running() { pgrep -xq TeaShot; }
+case "$1" in
+  hold)    valid_id "$2" && valid_ttl "${3:-900}" || usage
+           running || exit 0
+           open -g "teashot://hold?id=$2&ttl=${3:-900}" ;;
+  release) valid_id "$2" || usage
+           running || exit 0
+           open -g "teashot://release?id=$2" ;;
+  on)      open -g "teashot://start${2:+?minutes=$2}" ;;
+  extend)  running || exit 0
+           open -g "teashot://extend" ;;
+  off)     running || exit 0
+           open -g "teashot://stop" ;;
+  *)       usage ;;
+esac

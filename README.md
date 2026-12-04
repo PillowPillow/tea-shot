@@ -110,6 +110,65 @@ macOS releases the assertions automatically if TeaShot quits or crashes, so your
 pmset -g assertions | grep -A1 TeaShot
 ```
 
+## Automation
+
+TeaShot can be driven by scripts, hooks and other tools, so the Mac stays awake exactly as long as an agent is working. **Automatic listening** is on by default. You can turn it off from the menu (<kbd>⌘L</kbd>) or in Settings, and no command can turn it back on. While it is off, `hold`, `start` and `extend` are refused. `release` and `stop` always work.
+
+Everything goes through `teashot://` URLs. Open them with `open -g` so TeaShot does not take focus. Opening one launches TeaShot if it is not running; only the `teashot` wrapper below avoids that:
+
+| URL | Effect |
+| --- | --- |
+| `teashot://hold?id=ID&ttl=SECONDS` | Keeps the Mac awake for `SECONDS`, on behalf of `ID` |
+| `teashot://release?id=ID` | Ends the hold of `ID` |
+| `teashot://start` or `teashot://start?minutes=N` | Starts the manual session (`N` is 30, 60, 120, 240, 480 or 720) |
+| `teashot://extend` | Adds 30 minutes to the manual session |
+| `teashot://stop` | Stops the manual session |
+
+An `ID` is 1 to 64 characters among `a-z`, `0-9`, `.`, `_` and `-`. Several holds can overlap: the Mac stays awake until the last one is released or expires. Each hold is a lease. The `ttl` is chosen per call, from 10 seconds to 12 hours, and the hold ends by itself when it runs out, so a crashed script never keeps the Mac awake. Repeat the call to renew it.
+
+The app ships a small wrapper, `teashot`, which Homebrew adds to your `PATH`. Without Homebrew, run it from `/Applications/TeaShot.app/Contents/Resources/teashot`.
+
+```sh
+teashot hold ID [TTL]    # TTL in seconds, 900 by default
+teashot release ID
+teashot on [MIN]         # start the manual session
+teashot extend           # add 30 minutes
+teashot off              # stop the manual session
+```
+
+`hold`, `release`, `extend` and `off` do nothing when TeaShot is not running, so a TeaShot you quit is never relaunched. Only `on` can launch it. A wrong command, `ID` or `TTL` prints the usage on stderr and exits with status 2, without contacting TeaShot.
+
+**Claude Code.** Add these hooks to `~/.claude/settings.json` to hold the Mac awake while a session works. Each prompt and each tool call renews a 30-minute lease, and the session releases it when it stops:
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "async": true,
+          "command": "teashot hold claude-$(jq -r .session_id) 1800" }] }
+    ],
+    "PreToolUse": [
+      { "hooks": [{ "type": "command", "async": true,
+          "command": "teashot hold claude-$(jq -r .session_id) 1800" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command",
+          "command": "teashot release claude-$(jq -r .session_id)" }] }
+    ],
+    "StopFailure": [
+      { "hooks": [{ "type": "command",
+          "command": "teashot release claude-$(jq -r .session_id)" }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command",
+          "command": "teashot release claude-$(jq -r .session_id)" }] }
+    ]
+  }
+}
+```
+
+Claude Code passes the hook input as JSON on stdin, and `jq -r .session_id` reads the session from it. This needs [`jq`](https://jqlang.org). Hook shells may not have Homebrew's bin directory on their `PATH`, so use the full path to `teashot` and `jq` (such as `/opt/homebrew/bin/teashot`) if they are not found.
+
 ## Accessibility
 
 - VoiceOver reads the full state on the menu bar item in the interface language, for example "TeaShot, Awake for another 2 hours, until 12:43". Durations are spelled out, and the state never depends on the cup drawing alone.
@@ -146,8 +205,9 @@ TeaShot is a native Swift 6 app (AppKit and SwiftUI), built as a universal binar
 
 | Folder | Contents |
 | --- | --- |
-| `App/` | `AppDelegate` (entry point) and `AppModel`, which coordinates the features |
-| `SleepGuard/` | `PowerAssertion` (IOKit wrapper) and `SleepGuard` (assertions and timer) |
+| `App/` | `AppDelegate` (entry point), `AppModel`, which coordinates the features, and `URLCommand` (`teashot://` parsing) |
+| `CLI/` | `teashot`, the shell wrapper around the URL commands |
+| `SleepGuard/` | `PowerAssertion` (IOKit wrapper), `SleepGuard` (assertions and timer) and `Leases` (holds taken by other apps) |
 | `MenuBar/` | `StatusItemController` (AppKit menu bar item and menu), `CupGlyph`, `StatusText` |
 | `Settings/` | `AppSettings` (UserDefaults), `LaunchAtLogin` (`SMAppService`), `SettingsWindowController` (SwiftUI forms) |
 | `Reminder/` | `TimerReminder` (end-of-timer notification) |

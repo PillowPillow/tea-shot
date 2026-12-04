@@ -3,12 +3,14 @@ import Observation
 
 @Observable
 final class SleepGuard {
-    static let presets: [Duration] = [30 * 60, 3_600, 2 * 3_600, 4 * 3_600, 8 * 3_600, 12 * 3_600].map(Duration.seconds)
+    nonisolated static let presets: [Duration] = [30 * 60, 3_600, 2 * 3_600, 4 * 3_600, 8 * 3_600, 12 * 3_600].map(Duration.seconds)
 
     /// The assertions held while active, or held by the next activation while at rest.
     private(set) var kinds = Set(PowerAssertionKind.allCases)
 
+    /// The manual session; assertions are also held while `isHeldByLeases`.
     private(set) var isActive = false
+    private(set) var isHeldByLeases = false
     private(set) var startDate: Date?
     private(set) var endDate: Date?
     /// Planned length of the current timed session, extensions included.
@@ -31,16 +33,18 @@ final class SleepGuard {
         self.makeAssertion = makeAssertion
     }
 
+    var isAwake: Bool { isActive || isHeldByLeases }
+
     /// 1 when awake without limit, the remaining share of a timer, 0 at rest.
     var progress: Double {
-        guard isActive else { return 0 }
+        guard isActive else { return isHeldByLeases ? 1 : 0 }
         guard let duration, let remaining, duration > .zero else { return 1 }
         return min(1, max(0, remaining / duration))
     }
 
     /// Takes effect at once while active; if the new assertions fail, the current ones stay held.
     func use(_ newKinds: Set<PowerAssertionKind>) {
-        guard isActive else {
+        guard isAwake else {
             kinds = newKinds
             failure = nil
             return
@@ -70,6 +74,22 @@ final class SleepGuard {
         startCountdown(until: Date.now.addingTimeInterval(duration.timeInterval))
     }
 
+    /// Holds the assertions for leases independently of the manual session; on failure, sets `failure`,
+    /// and the next call with `true` tries again. Dropping leases at rest clears the failure.
+    func holdForLeases(_ holding: Bool) {
+        if holding {
+            guard !isHeldByLeases else { return }
+            guard isActive || holdAssertions(kinds) else { return }
+            isHeldByLeases = true
+        } else {
+            // At rest nothing is held any more, so a failure from an earlier attempt no longer applies.
+            if !isActive, failure != nil { failure = nil }
+            guard isHeldByLeases else { return }
+            isHeldByLeases = false
+            if !isActive { assertions.removeAll() }
+        }
+    }
+
     func extend(by extra: Duration) {
         guard isActive, let endDate, let duration else { return }
         self.duration = duration + extra
@@ -79,7 +99,7 @@ final class SleepGuard {
     func deactivate() {
         countdown?.cancel()
         countdown = nil
-        assertions.removeAll()
+        if !isHeldByLeases { assertions.removeAll() }
         isActive = false
         startDate = nil
         endDate = nil

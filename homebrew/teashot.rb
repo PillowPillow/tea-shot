@@ -15,6 +15,7 @@ cask "teashot" do
   depends_on macos: :sonoma
 
   app "TeaShot.app"
+  binary "#{appdir}/TeaShot.app/Contents/Resources/teashot"
 
   # TeaShot is not notarized: Gatekeeper blocks the first launch while the quarantine attribute is set.
   postflight_steps do

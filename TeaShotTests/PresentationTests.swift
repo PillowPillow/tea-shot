@@ -118,6 +118,39 @@ struct StatusTextTests {
         #expect(status.subtitle == "until \(until)")
         #expect(status.spoken == "Awake for another 1 hour, 23 minutes, until \(until)")
     }
+
+    @Test func heldByLeases() {
+        let status = StatusText(isActive: false, remaining: nil, endDate: nil, startDate: nil, heldBy: ["claude", "rex"], in: french)
+        #expect(status.title == "Éveillé pour claude, rex")
+        #expect(status.subtitle == nil)
+        #expect(status.spoken == "Maintenu éveillé par claude, rex")
+    }
+
+    @Test func heldByOneLeaseInEnglish() {
+        let status = StatusText(isActive: false, remaining: nil, endDate: nil, startDate: nil, heldBy: ["rex"], in: english)
+        #expect(status.title == "Awake for rex")
+        #expect(status.subtitle == nil)
+        #expect(status.spoken == "Kept awake by rex")
+    }
+
+    @Test func heldByOneLeaseInItalian() {
+        let status = StatusText(
+            isActive: false, remaining: nil, endDate: nil, startDate: nil, heldBy: ["rex"], in: Localization(.italian))
+        #expect(status.title == "Sveglio per rex")
+        #expect(status.spoken == "Tenuto sveglio da rex")
+    }
+
+    @Test func heldByOneLeaseInSpanish() {
+        let status = StatusText(
+            isActive: false, remaining: nil, endDate: nil, startDate: nil, heldBy: ["rex"], in: Localization(.spanish))
+        #expect(status.title == "Despierto para rex")
+        #expect(status.spoken == "Mantenido despierto por rex")
+    }
+
+    @Test func manualSessionWinsOverLeases() {
+        let status = StatusText(isActive: true, remaining: nil, endDate: nil, startDate: start, heldBy: ["rex"], in: french)
+        #expect(status.title == "Éveillé, sans limite")
+    }
 }
 
 struct LocalizationTests {
@@ -126,6 +159,24 @@ struct LocalizationTests {
     ])
     func translatesIntoTheChosenLanguage(language: AppLanguage, expected: String) {
         #expect(Localization(language)("Stop") == expected)
+    }
+
+    @Test(arguments: [
+        (AppLanguage.english, "With contributions by Vincent Falduto"),
+        (.french, "Avec les contributions de Vincent Falduto"),
+        (.italian, "Con i contributi di Vincent Falduto"),
+        (.spanish, "Con contribuciones de Vincent Falduto"),
+    ])
+    func creditsContributors(language: AppLanguage, expected: String) {
+        #expect(Localization(language)("With contributions by \(AboutView.contributors)") == expected)
+    }
+
+    @Test(arguments: [
+        (AppLanguage.english, "Automatic Listening"), (.french, "Écoute automatique"), (.italian, "Ascolto automatico"),
+        (.spanish, "Escucha automática"),
+    ])
+    func translatesListening(language: AppLanguage, expected: String) {
+        #expect(Localization(language)("Automatic Listening") == expected)
     }
 
     @Test func systemFollowsTheAppLocalization() {
@@ -190,6 +241,7 @@ struct AppSettingsTests {
         #expect(settings.reminderLead == .seconds(300))
         #expect(settings.offerExtendInReminder)
         #expect(settings.language == .system)
+        #expect(settings.listensForLeases)
         #expect(settings.assertionKinds == Set(PowerAssertionKind.allCases))
     }
 
@@ -208,6 +260,7 @@ struct AppSettingsTests {
         first.defaultDuration = .seconds(7200)
         first.reminderLead = .zero
         first.language = .italian
+        first.listensForLeases = false
 
         let second = AppSettings(defaults: defaults)
 
@@ -215,5 +268,6 @@ struct AppSettingsTests {
         #expect(second.defaultDuration == .seconds(7200))
         #expect(second.reminderLead == .zero)
         #expect(second.language == .italian)
+        #expect(!second.listensForLeases)
     }
 }
