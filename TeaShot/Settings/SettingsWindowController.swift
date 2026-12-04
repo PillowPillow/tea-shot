@@ -141,7 +141,10 @@ private struct GeneralSettings: View {
     }
 }
 
-private struct AboutView: View {
+struct AboutView: View {
+    /// People who contributed to TeaShot besides its author, shown under the copyright.
+    static let contributors = "Vincent Falduto"
+
     let settings: AppSettings
 
     private var version: String {
@@ -171,6 +174,9 @@ private struct AboutView: View {
                     .font(.footnote)
                     .foregroundStyle(.tertiary)
             }
+            Text(localization("With contributions by \(AboutView.contributors)"))
+                .font(.footnote)
+                .foregroundStyle(.tertiary)
         }
         .padding(32)
         .frame(maxWidth: .infinity)

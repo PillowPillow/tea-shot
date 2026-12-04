@@ -1031,6 +1031,28 @@
         }
       }
     },
+    "With contributions by %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con contribuciones de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec les contributions de %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con i contributi di %@"
+          }
+        }
+      }
+    },
     "caffeinate -s · ignored by macOS on battery" : {
       "localizations" : {
         "es" : {

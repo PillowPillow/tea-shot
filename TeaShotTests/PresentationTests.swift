@@ -162,6 +162,16 @@ struct LocalizationTests {
     }
 
     @Test(arguments: [
+        (AppLanguage.english, "With contributions by Vincent Falduto"),
+        (.french, "Avec les contributions de Vincent Falduto"),
+        (.italian, "Con i contributi di Vincent Falduto"),
+        (.spanish, "Con contribuciones de Vincent Falduto"),
+    ])
+    func creditsContributors(language: AppLanguage, expected: String) {
+        #expect(Localization(language)("With contributions by \(AboutView.contributors)") == expected)
+    }
+
+    @Test(arguments: [
         (AppLanguage.english, "Automatic Listening"), (.french, "Écoute automatique"), (.italian, "Ascolto automatico"),
         (.spanish, "Escucha automática"),
     ])
