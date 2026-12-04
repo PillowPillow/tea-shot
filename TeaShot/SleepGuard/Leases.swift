@@ -37,9 +37,10 @@ final class Leases {
         return counts.map { LeaseHolder(app: $0.key, count: $0.value) }.sorted { $0.app < $1.app }
     }
 
-    /// The app part of a lease id: everything before the first dash.
+    /// The app part of a lease id: everything before the first dash, or the whole id when that part is empty.
     static func app(of id: String) -> String {
-        String(id.split(separator: "-", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+        guard let dash = id.firstIndex(of: "-"), dash != id.startIndex else { return id }
+        return String(id[..<dash])
     }
 
     /// Takes or renews a lease; refuses when not listening, or when a new id would exceed the cap.

@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Observation
 
 /// Coordinates the sleep guard with the user's settings and the end-of-timer reminder.
@@ -20,7 +20,8 @@ final class AppModel {
         sleepGuard: SleepGuard = SleepGuard(),
         leases: Leases = Leases(),
         launchAtLogin: LaunchAtLogin = LaunchAtLogin(),
-        reminder: TimerReminder = TimerReminder()
+        reminder: TimerReminder = TimerReminder(),
+        wakeNotifications: NotificationCenter = NSWorkspace.shared.notificationCenter
     ) {
         self.settings = settings
         self.sleepGuard = sleepGuard
@@ -32,6 +33,11 @@ final class AppModel {
         sleepGuard.holdForLeases(leases.isHolding)
         reminder.onExtend = { [weak self] in self?.extend() }
         followSettings()
+        // The expiry timer may run late across sleep; drop the leases that lapsed meanwhile.
+        wakeNotifications.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) {
+            [weak self] _ in
+            MainActor.assumeIsolated { self?.leases.purge() }
+        }
     }
 
     var isTimed: Bool { sleepGuard.isActive && sleepGuard.endDate != nil }

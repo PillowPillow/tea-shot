@@ -133,6 +133,20 @@ struct StatusTextTests {
         #expect(status.spoken == "Kept awake by rex")
     }
 
+    @Test func heldByOneLeaseInItalian() {
+        let status = StatusText(
+            isActive: false, remaining: nil, endDate: nil, startDate: nil, heldBy: ["rex"], in: Localization(.italian))
+        #expect(status.title == "Sveglio per rex")
+        #expect(status.spoken == "Tenuto sveglio da rex")
+    }
+
+    @Test func heldByOneLeaseInSpanish() {
+        let status = StatusText(
+            isActive: false, remaining: nil, endDate: nil, startDate: nil, heldBy: ["rex"], in: Localization(.spanish))
+        #expect(status.title == "Despierto para rex")
+        #expect(status.spoken == "Mantenido despierto por rex")
+    }
+
     @Test func manualSessionWinsOverLeases() {
         let status = StatusText(isActive: true, remaining: nil, endDate: nil, startDate: start, heldBy: ["rex"], in: french)
         #expect(status.title == "Éveillé, sans limite")

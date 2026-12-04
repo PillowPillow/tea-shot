@@ -32,11 +32,12 @@ nonisolated enum URLCommand: Equatable, Sendable {
             guard let id = Self.validID(value("id")) else { return nil }
             self = .release(id: id)
         case "start":
-            guard let item = items.first(where: { $0.name == "minutes" }) else {
+            // A `minutes` item that is present must be valid, even when it has no value.
+            guard items.contains(where: { $0.name == "minutes" }) else {
                 self = .start(nil)
                 return
             }
-            guard let minutes = item.value.flatMap({ Int($0) }), minutes > 0,
+            guard let minutes = value("minutes").flatMap({ Int($0) }), minutes > 0,
                 minutes <= Int.max / 60,
                 SleepGuard.presets.contains(.seconds(minutes * 60))
             else { return nil }
@@ -48,9 +49,7 @@ nonisolated enum URLCommand: Equatable, Sendable {
     }
 
     private static func validID(_ id: String?) -> String? {
-        guard let id, (1...64).contains(id.utf8.count),
-            id.utf8.allSatisfy({ ($0 >= 0x61 && $0 <= 0x7A) || ($0 >= 0x30 && $0 <= 0x39) || $0 == 0x2E || $0 == 0x5F || $0 == 0x2D })
-        else { return nil }
+        guard let id, id.wholeMatch(of: /[a-z0-9._-]{1,64}/) != nil else { return nil }
         return id
     }
 }

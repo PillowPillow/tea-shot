@@ -33,6 +33,9 @@ struct URLCommandTests {
         "teashot://start?minutes",
         "teashot://start?minutes=",
         "teashot://release",
+        "teashot://release?id=",
+        "teashot://release?id=r%C3%A9x",
+        "teashot://release?id=rex%0A",
         "teashot://explode",
         "http://hold?id=rex&ttl=120",
     ]

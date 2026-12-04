@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import IOKit.pwr_mgt
 import Testing
 
@@ -100,5 +100,41 @@ struct AppModelTests {
 
         try await waitUntil { model.sleepGuard.isAwake }
         #expect(model.sleepGuard.failure == nil)
+    }
+
+    @Test func statusDropsHoldersWhenListeningIsOff() async throws {
+        let model = makeModel()
+        defer {
+            model.stop()
+            model.apply(.release(id: "t"))
+        }
+
+        model.apply(.hold(id: "t", ttl: .seconds(60)))
+        try await waitUntil { model.sleepGuard.isAwake }
+        model.settings.listensForLeases = false
+
+        try await waitUntil { model.leases.expiries.isEmpty }
+        let atRest = StatusText(isActive: false, remaining: nil, endDate: nil, startDate: nil, in: model.localization)
+        #expect(model.status.title == atRest.title)
+    }
+
+    @Test func wakePurgesExpiredLeases() async throws {
+        final class Clock { var now = Date.now }
+        let clock = Clock()
+        let wake = NotificationCenter()
+        let model = AppModel(
+            settings: AppSettings(defaults: defaults), leases: Leases(now: { clock.now }), wakeNotifications: wake)
+        defer {
+            model.stop()
+            model.apply(.release(id: "t"))
+        }
+
+        model.apply(.hold(id: "t", ttl: .seconds(60)))
+        try await waitUntil { model.sleepGuard.isAwake }
+        clock.now.addTimeInterval(61)
+        wake.post(name: NSWorkspace.didWakeNotification, object: nil)
+
+        try await waitUntil { model.leases.expiries.isEmpty }
+        try await waitUntil { !model.sleepGuard.isAwake }
     }
 }

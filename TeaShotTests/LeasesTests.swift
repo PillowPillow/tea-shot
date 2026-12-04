@@ -88,6 +88,7 @@ struct LeasesTests {
         #expect(leases.holders == [LeaseHolder(app: "claude", count: 2), LeaseHolder(app: "rex", count: 1)])
         #expect(Leases.app(of: "rex") == "rex")
         #expect(Leases.app(of: "claude-3f2a") == "claude")
+        #expect(Leases.app(of: "-x") == "-x")
     }
 
     @Test func capRefusesNewIdsButRenews() {
