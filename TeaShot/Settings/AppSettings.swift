@@ -8,6 +8,8 @@ final class AppSettings {
     var preventSystemSleep: Bool { didSet { defaults.set(preventSystemSleep, forKey: Key.preventSystemSleep) } }
     var showRemainingTime: Bool { didSet { defaults.set(showRemainingTime, forKey: Key.showRemainingTime) } }
     var offerExtendInReminder: Bool { didSet { defaults.set(offerExtendInReminder, forKey: Key.offerExtendInReminder) } }
+    /// Whether other apps may keep the Mac awake through `teashot://` URLs.
+    var listensForLeases: Bool { didSet { defaults.set(listensForLeases, forKey: Key.listensForLeases) } }
     var language: AppLanguage { didSet { defaults.set(language.rawValue, forKey: Key.language) } }
     /// What ⌘E starts; `nil` means no limit.
     var defaultDuration: Duration? { didSet { defaults.set(Self.seconds(defaultDuration), forKey: Key.defaultDuration) } }
@@ -24,6 +26,7 @@ final class AppSettings {
             Key.preventSystemSleep: true,
             Key.showRemainingTime: true,
             Key.offerExtendInReminder: true,
+            Key.listensForLeases: true,
             Key.defaultDuration: 0,
             Key.reminderLead: 300,
             Key.language: AppLanguage.system.rawValue,
@@ -33,6 +36,7 @@ final class AppSettings {
         preventSystemSleep = defaults.bool(forKey: Key.preventSystemSleep)
         showRemainingTime = defaults.bool(forKey: Key.showRemainingTime)
         offerExtendInReminder = defaults.bool(forKey: Key.offerExtendInReminder)
+        listensForLeases = defaults.bool(forKey: Key.listensForLeases)
         let duration = defaults.integer(forKey: Key.defaultDuration)
         defaultDuration = duration > 0 ? .seconds(duration) : nil
         reminderLead = .seconds(defaults.integer(forKey: Key.reminderLead))
@@ -57,6 +61,7 @@ final class AppSettings {
         static let preventSystemSleep = "preventSystemSleep"
         static let showRemainingTime = "showRemainingTime"
         static let offerExtendInReminder = "offerExtendInReminder"
+        static let listensForLeases = "listensForLeases"
         static let defaultDuration = "defaultDurationSeconds"
         static let reminderLead = "reminderLeadSeconds"
         static let language = "language"

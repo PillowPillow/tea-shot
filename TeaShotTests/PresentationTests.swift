@@ -190,6 +190,7 @@ struct AppSettingsTests {
         #expect(settings.reminderLead == .seconds(300))
         #expect(settings.offerExtendInReminder)
         #expect(settings.language == .system)
+        #expect(settings.listensForLeases)
         #expect(settings.assertionKinds == Set(PowerAssertionKind.allCases))
     }
 
@@ -208,6 +209,7 @@ struct AppSettingsTests {
         first.defaultDuration = .seconds(7200)
         first.reminderLead = .zero
         first.language = .italian
+        first.listensForLeases = false
 
         let second = AppSettings(defaults: defaults)
 
@@ -215,5 +217,6 @@ struct AppSettingsTests {
         #expect(second.defaultDuration == .seconds(7200))
         #expect(second.reminderLead == .zero)
         #expect(second.language == .italian)
+        #expect(!second.listensForLeases)
     }
 }

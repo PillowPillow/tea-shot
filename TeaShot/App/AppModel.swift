@@ -8,6 +8,7 @@ final class AppModel {
 
     let settings: AppSettings
     let sleepGuard: SleepGuard
+    let leases: Leases
     let launchAtLogin: LaunchAtLogin
     /// The preset the current timer came from, cleared once it is extended.
     private(set) var chosenPreset: Duration?
@@ -17,14 +18,18 @@ final class AppModel {
     init(
         settings: AppSettings = AppSettings(),
         sleepGuard: SleepGuard = SleepGuard(),
+        leases: Leases = Leases(),
         launchAtLogin: LaunchAtLogin = LaunchAtLogin(),
         reminder: TimerReminder = TimerReminder()
     ) {
         self.settings = settings
         self.sleepGuard = sleepGuard
+        self.leases = leases
         self.launchAtLogin = launchAtLogin
         self.reminder = reminder
         sleepGuard.use(settings.assertionKinds)
+        leases.isListening = settings.listensForLeases
+        sleepGuard.holdForLeases(leases.isHolding)
         reminder.onExtend = { [weak self] in self?.extend() }
         followSettings()
     }
@@ -68,8 +73,29 @@ final class AppModel {
         reminder.cancel()
     }
 
+    /// Runs a `teashot://` command; when listening is off, only commands that let the Mac sleep go through.
+    func apply(_ command: URLCommand) {
+        switch command {
+        case .hold(let id, let ttl):
+            guard settings.listensForLeases else { return }
+            leases.hold(id, for: ttl)
+        case .release(let id):
+            leases.release(id)
+        case .start(let duration):
+            guard settings.listensForLeases else { return }
+            start(duration)
+        case .extend:
+            guard settings.listensForLeases else { return }
+            extend()
+        case .stop:
+            stop()
+        }
+    }
+
     private func followSettings() {
         followAssertionSettings()
+        followLeaseSettings()
+        followLeases()
         followReminderSettings()
     }
 
@@ -81,6 +107,30 @@ final class AppModel {
                 guard let self else { return }
                 self.sleepGuard.use(self.settings.assertionKinds)
                 self.followAssertionSettings()
+            }
+        }
+    }
+
+    private func followLeaseSettings() {
+        withObservationTracking {
+            _ = settings.listensForLeases
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.leases.isListening = self.settings.listensForLeases
+                self.followLeaseSettings()
+            }
+        }
+    }
+
+    private func followLeases() {
+        withObservationTracking {
+            _ = leases.isHolding
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.sleepGuard.holdForLeases(self.leases.isHolding)
+                self.followLeases()
             }
         }
     }
