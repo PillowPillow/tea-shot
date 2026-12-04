@@ -71,8 +71,12 @@ struct LeasesTests {
         let (leases, _) = makeLeases()
         leases.hold("rex", for: .seconds(120))
         leases.isListening = false
+        leases.isListening = true
 
         #expect(!leases.isHolding)
+        #expect(leases.holders.isEmpty)
+        #expect(leases.hold("rex", for: .seconds(120)))
+        #expect(leases.isHolding)
     }
 
     @Test func groupsByApp() {

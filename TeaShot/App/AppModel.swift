@@ -124,9 +124,11 @@ final class AppModel {
         }
     }
 
+    /// Follows every lease change, renewals included, so a renewal retries a hold that failed.
     private func followLeases() {
         withObservationTracking {
             _ = leases.isHolding
+            _ = leases.expiries
         } onChange: { [weak self] in
             Task { @MainActor in
                 guard let self else { return }

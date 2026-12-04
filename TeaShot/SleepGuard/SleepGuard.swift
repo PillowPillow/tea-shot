@@ -74,13 +74,17 @@ final class SleepGuard {
         startCountdown(until: Date.now.addingTimeInterval(duration.timeInterval))
     }
 
-    /// Holds the assertions for leases independently of the manual session; on failure, sets `failure`.
+    /// Holds the assertions for leases independently of the manual session; on failure, sets `failure`,
+    /// and the next call with `true` tries again. Dropping leases at rest clears the failure.
     func holdForLeases(_ holding: Bool) {
-        guard holding != isHeldByLeases else { return }
         if holding {
+            guard !isHeldByLeases else { return }
             guard isActive || holdAssertions(kinds) else { return }
             isHeldByLeases = true
         } else {
+            // At rest nothing is held any more, so a failure from an earlier attempt no longer applies.
+            if !isActive, failure != nil { failure = nil }
+            guard isHeldByLeases else { return }
             isHeldByLeases = false
             if !isActive { assertions.removeAll() }
         }

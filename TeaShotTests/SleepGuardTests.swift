@@ -248,6 +248,27 @@ struct SleepGuardTests {
 
         #expect(heldAssertionTypes() == ["PreventUserIdleSystemSleep"])
     }
+
+    @Test func failedLeaseHoldSetsFailureAndHoldsNothing() {
+        let sleepGuard = SleepGuard(makeAssertion: failing(.preventIdleSystemSleep))
+        defer { sleepGuard.holdForLeases(false) }
+
+        sleepGuard.holdForLeases(true)
+
+        #expect(sleepGuard.failure != nil)
+        #expect(!sleepGuard.isHeldByLeases)
+        #expect(heldAssertionTypes().isEmpty)
+    }
+
+    @Test func droppingFailedLeasesClearsTheFailure() {
+        let sleepGuard = SleepGuard(makeAssertion: failing(.preventIdleSystemSleep))
+        sleepGuard.holdForLeases(true)
+
+        sleepGuard.holdForLeases(false)
+
+        #expect(sleepGuard.failure == nil)
+        #expect(heldAssertionTypes().isEmpty)
+    }
 }
 
 private let allTypes = Set(PowerAssertionKind.allCases.map(\.rawValue))
