@@ -171,6 +171,83 @@ struct SleepGuardTests {
         try await waitUntil { sleepGuard.remaining != nil }
         #expect(sleepGuard.progress > 0.95 && sleepGuard.progress <= 1)
     }
+
+    @Test func leasesHoldAssertionsWithoutASession() {
+        let sleepGuard = SleepGuard()
+        defer {
+            sleepGuard.holdForLeases(false)
+            sleepGuard.deactivate()
+        }
+
+        sleepGuard.holdForLeases(true)
+
+        #expect(sleepGuard.isAwake)
+        #expect(!sleepGuard.isActive)
+        #expect(heldAssertionTypes() == allTypes)
+        #expect(sleepGuard.progress == 1)
+
+        sleepGuard.holdForLeases(false)
+
+        #expect(!sleepGuard.isAwake)
+        #expect(heldAssertionTypes().isEmpty)
+    }
+
+    @Test func manualStopKeepsAssertionsForLeases() {
+        let sleepGuard = SleepGuard()
+        defer {
+            sleepGuard.holdForLeases(false)
+            sleepGuard.deactivate()
+        }
+
+        sleepGuard.holdForLeases(true)
+        sleepGuard.activate()
+        sleepGuard.deactivate()
+
+        #expect(!sleepGuard.isActive)
+        #expect(heldAssertionTypes() == allTypes)
+    }
+
+    @Test func timerEndKeepsAssertionsForLeases() async throws {
+        let sleepGuard = SleepGuard(refreshInterval: .milliseconds(50))
+        defer {
+            sleepGuard.holdForLeases(false)
+            sleepGuard.deactivate()
+        }
+
+        sleepGuard.holdForLeases(true)
+        sleepGuard.activate(for: .milliseconds(200))
+        try await waitUntil { !sleepGuard.isActive }
+
+        #expect(heldAssertionTypes() == allTypes)
+    }
+
+    @Test func droppingLeasesKeepsTheManualSession() {
+        let sleepGuard = SleepGuard()
+        defer {
+            sleepGuard.holdForLeases(false)
+            sleepGuard.deactivate()
+        }
+
+        sleepGuard.activate()
+        sleepGuard.holdForLeases(true)
+        sleepGuard.holdForLeases(false)
+
+        #expect(sleepGuard.isActive)
+        #expect(heldAssertionTypes() == allTypes)
+    }
+
+    @Test func changingKindsWhileHeldByLeasesUpdatesAssertions() {
+        let sleepGuard = SleepGuard()
+        defer {
+            sleepGuard.holdForLeases(false)
+            sleepGuard.deactivate()
+        }
+
+        sleepGuard.holdForLeases(true)
+        sleepGuard.use([.preventIdleSystemSleep])
+
+        #expect(heldAssertionTypes() == ["PreventUserIdleSystemSleep"])
+    }
 }
 
 private let allTypes = Set(PowerAssertionKind.allCases.map(\.rawValue))
