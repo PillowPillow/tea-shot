@@ -44,6 +44,7 @@ final class AppModel {
             remaining: isTimed ? sleepGuard.remaining : nil,
             endDate: sleepGuard.endDate,
             startDate: sleepGuard.startDate,
+            heldBy: settings.listensForLeases ? leases.holders.map(\.app) : [],
             in: localization
         )
     }

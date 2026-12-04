@@ -85,6 +85,13 @@ private struct GeneralSettings: View {
                 }
             }
 
+            Section(localization("Automation")) {
+                Toggle(isOn: $settings.listensForLeases) {
+                    Text(localization("Automatic listening"))
+                    Text(localization("Lets other apps keep the Mac awake while they work"))
+                }
+            }
+
             Section(localization("Menu bar")) {
                 Toggle(localization("Show the remaining time next to the icon"), isOn: $settings.showRemainingTime)
             }

@@ -57,6 +57,24 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
+        let listening = actionItem(localization("Automatic Listening"), key: "l") { [model] in
+            model.settings.listensForLeases.toggle()
+        }
+        listening.state = model.settings.listensForLeases ? .on : .off
+        menu.addItem(listening)
+        let holders = model.settings.listensForLeases ? model.leases.holders : []
+        if !holders.isEmpty {
+            menu.addItem(.sectionHeader(title: localization("Kept Awake By")))
+            for holder in holders {
+                let title = holder.count > 1 ? "\(holder.app) (\(holder.count))" : holder.app
+                let row = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+                row.isEnabled = false
+                menu.addItem(row)
+            }
+        }
+
+        menu.addItem(.separator())
+
         if model.isTimed {
             menu.addItem(actionItem(localization("Extend by 30 min"), symbol: "plus", key: "+") { [model] in model.extend() })
         }

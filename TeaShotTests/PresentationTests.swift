@@ -118,6 +118,18 @@ struct StatusTextTests {
         #expect(status.subtitle == "until \(until)")
         #expect(status.spoken == "Awake for another 1 hour, 23 minutes, until \(until)")
     }
+
+    @Test func heldByLeases() {
+        let status = StatusText(isActive: false, remaining: nil, endDate: nil, startDate: nil, heldBy: ["claude", "rex"], in: french)
+        #expect(status.title == "Éveillé pour claude, rex")
+        #expect(status.subtitle == nil)
+        #expect(status.spoken == "Éveillé pendant que claude, rex travaillent")
+    }
+
+    @Test func manualSessionWinsOverLeases() {
+        let status = StatusText(isActive: true, remaining: nil, endDate: nil, startDate: start, heldBy: ["rex"], in: french)
+        #expect(status.title == "Éveillé, sans limite")
+    }
 }
 
 struct LocalizationTests {
@@ -126,6 +138,14 @@ struct LocalizationTests {
     ])
     func translatesIntoTheChosenLanguage(language: AppLanguage, expected: String) {
         #expect(Localization(language)("Stop") == expected)
+    }
+
+    @Test(arguments: [
+        (AppLanguage.english, "Automatic Listening"), (.french, "Écoute automatique"), (.italian, "Ascolto automatico"),
+        (.spanish, "Escucha automática"),
+    ])
+    func translatesListening(language: AppLanguage, expected: String) {
+        #expect(Localization(language)("Automatic Listening") == expected)
     }
 
     @Test func systemFollowsTheAppLocalization() {
