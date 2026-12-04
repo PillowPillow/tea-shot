@@ -3,7 +3,7 @@ import Observation
 
 @Observable
 final class SleepGuard {
-    static let presets: [Duration] = [30 * 60, 3_600, 2 * 3_600, 4 * 3_600, 8 * 3_600, 12 * 3_600].map(Duration.seconds)
+    nonisolated static let presets: [Duration] = [30 * 60, 3_600, 2 * 3_600, 4 * 3_600, 8 * 3_600, 12 * 3_600].map(Duration.seconds)
 
     /// The assertions held while active, or held by the next activation while at rest.
     private(set) var kinds = Set(PowerAssertionKind.allCases)
