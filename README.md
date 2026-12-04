@@ -114,7 +114,7 @@ pmset -g assertions | grep -A1 TeaShot
 
 TeaShot can be driven by scripts, hooks and other tools, so the Mac stays awake exactly as long as an agent is working. **Automatic listening** is on by default. You can turn it off from the menu (<kbd>⌘L</kbd>) or in Settings, and no command can turn it back on. While it is off, `hold`, `start` and `extend` are refused. `release` and `stop` always work.
 
-Everything goes through `teashot://` URLs. Open them with `open -g` so TeaShot does not take focus:
+Everything goes through `teashot://` URLs. Open them with `open -g` so TeaShot does not take focus. Opening one launches TeaShot if it is not running; only the `teashot` wrapper below avoids that:
 
 | URL | Effect |
 | --- | --- |
@@ -136,7 +136,7 @@ teashot extend           # add 30 minutes
 teashot off              # stop the manual session
 ```
 
-`hold`, `release` and `off` do nothing when TeaShot is not running, so a TeaShot you quit is never relaunched. `on` can launch it. A wrong command prints the usage on stderr and exits with status 2.
+`hold`, `release`, `extend` and `off` do nothing when TeaShot is not running, so a TeaShot you quit is never relaunched. Only `on` can launch it. A wrong command, `ID` or `TTL` prints the usage on stderr and exits with status 2, without contacting TeaShot.
 
 **Claude Code.** Add these hooks to `~/.claude/settings.json` to hold the Mac awake while a session works. Each prompt and each tool call renews a 30-minute lease, and the session releases it when it stops:
 
@@ -167,7 +167,7 @@ teashot off              # stop the manual session
 }
 ```
 
-Claude Code passes the hook input as JSON on stdin, and `jq -r .session_id` reads the session from it. This needs [`jq`](https://jqlang.org).
+Claude Code passes the hook input as JSON on stdin, and `jq -r .session_id` reads the session from it. This needs [`jq`](https://jqlang.org). Hook shells may not have Homebrew's bin directory on their `PATH`, so use the full path to `teashot` and `jq` (such as `/opt/homebrew/bin/teashot`) if they are not found.
 
 ## Accessibility
 
@@ -205,9 +205,9 @@ TeaShot is a native Swift 6 app (AppKit and SwiftUI), built as a universal binar
 
 | Folder | Contents |
 | --- | --- |
-| `App/` | `AppDelegate` (entry point) and `AppModel`, which coordinates the features |
+| `App/` | `AppDelegate` (entry point), `AppModel`, which coordinates the features, and `URLCommand` (`teashot://` parsing) |
 | `CLI/` | `teashot`, the shell wrapper around the URL commands |
-| `SleepGuard/` | `PowerAssertion` (IOKit wrapper) and `SleepGuard` (assertions and timer) |
+| `SleepGuard/` | `PowerAssertion` (IOKit wrapper), `SleepGuard` (assertions and timer) and `Leases` (holds taken by other apps) |
 | `MenuBar/` | `StatusItemController` (AppKit menu bar item and menu), `CupGlyph`, `StatusText` |
 | `Settings/` | `AppSettings` (UserDefaults), `LaunchAtLogin` (`SMAppService`), `SettingsWindowController` (SwiftUI forms) |
 | `Reminder/` | `TimerReminder` (end-of-timer notification) |
