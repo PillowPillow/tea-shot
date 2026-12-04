@@ -211,28 +211,6 @@
         }
       }
     },
-    "Awake while %@ work" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Despierto mientras %@ trabajan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Éveillé pendant que %@ travaillent"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sveglio mentre %@ lavorano"
-          }
-        }
-      }
-    },
     "Awake with no limit" : {
       "localizations" : {
         "es" : {
@@ -543,6 +521,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tenuto sveglio da"
+          }
+        }
+      }
+    },
+    "Kept awake by %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenido despierto por %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenu éveillé par %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenuto sveglio da %@"
           }
         }
       }

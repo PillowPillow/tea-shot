@@ -16,7 +16,7 @@ nonisolated struct StatusText: Equatable {
                 let names = apps.joined(separator: ", ")
                 title = localization("Awake for \(names)")
                 subtitle = nil
-                spoken = localization("Awake while \(names) work")
+                spoken = localization("Kept awake by \(names)")
                 return
             }
             title = localization("Normal sleep")

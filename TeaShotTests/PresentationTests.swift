@@ -123,7 +123,14 @@ struct StatusTextTests {
         let status = StatusText(isActive: false, remaining: nil, endDate: nil, startDate: nil, heldBy: ["claude", "rex"], in: french)
         #expect(status.title == "Éveillé pour claude, rex")
         #expect(status.subtitle == nil)
-        #expect(status.spoken == "Éveillé pendant que claude, rex travaillent")
+        #expect(status.spoken == "Maintenu éveillé par claude, rex")
+    }
+
+    @Test func heldByOneLeaseInEnglish() {
+        let status = StatusText(isActive: false, remaining: nil, endDate: nil, startDate: nil, heldBy: ["rex"], in: english)
+        #expect(status.title == "Awake for rex")
+        #expect(status.subtitle == nil)
+        #expect(status.spoken == "Kept awake by rex")
     }
 
     @Test func manualSessionWinsOverLeases() {
