@@ -1,0 +1,22 @@
+#!/bin/sh
+# teashot: control TeaShot from the command line.
+# Ships as TeaShot.app/Contents/Resources/teashot (the Homebrew cask links it into the PATH).
+# hold, release and off never launch TeaShot: they do nothing when it is not running.
+usage() {
+  echo "usage: teashot hold|release ID [TTL] | on [MIN] | extend | off" >&2
+  exit 2
+}
+running() { pgrep -xq TeaShot; }
+case "$1" in
+  hold)    [ -n "$2" ] || usage
+           running || exit 0
+           open -g "teashot://hold?id=$2&ttl=${3:-900}" ;;
+  release) [ -n "$2" ] || usage
+           running || exit 0
+           open -g "teashot://release?id=$2" ;;
+  on)      open -g "teashot://start${2:+?minutes=$2}" ;;
+  extend)  open -g "teashot://extend" ;;
+  off)     running || exit 0
+           open -g "teashot://stop" ;;
+  *)       usage ;;
+esac
