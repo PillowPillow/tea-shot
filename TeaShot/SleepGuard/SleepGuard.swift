@@ -37,6 +37,11 @@ final class SleepGuard {
 
     var isAwake: Bool { isActive || isHeldByLeases }
 
+    /// Leases keep the Mac awake but never the screen, so the screen lock still happens while agents work.
+    private static func forLeases(_ kinds: Set<PowerAssertionKind>) -> Set<PowerAssertionKind> {
+        kinds.subtracting([.preventDisplaySleep])
+    }
+
     /// 1 when awake without limit, the remaining share of a timer, 0 at rest.
     var progress: Double {
         guard isActive else { return isHeldByLeases ? 1 : 0 }
@@ -55,7 +60,11 @@ final class SleepGuard {
             failure = nil
             return
         }
-        if holdAssertions(newKinds) { kinds = newKinds }
+        if holdAssertions(isActive ? newKinds : Self.forLeases(newKinds)) {
+            kinds = newKinds
+        } else if !isActive {
+            leaseHoldFailed = true
+        }
     }
 
     /// Starts a new session; if the assertions cannot be held, the current session, if any, carries on unchanged.
@@ -81,7 +90,7 @@ final class SleepGuard {
     func holdForLeases(_ holding: Bool) {
         if holding {
             guard !isHeldByLeases else { return }
-            guard isActive || holdAssertions(kinds) else {
+            guard isActive || holdAssertions(Self.forLeases(kinds)) else {
                 leaseHoldFailed = true
                 return
             }
@@ -104,7 +113,12 @@ final class SleepGuard {
     func deactivate() {
         countdown?.cancel()
         countdown = nil
-        if !isHeldByLeases { assertions.removeAll() }
+        if isHeldByLeases {
+            let kept = Self.forLeases(kinds)
+            assertions.removeAll { !kept.contains($0.kind) }
+        } else {
+            assertions.removeAll()
+        }
         isActive = false
         startDate = nil
         endDate = nil

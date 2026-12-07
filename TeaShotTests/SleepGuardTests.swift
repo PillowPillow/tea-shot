@@ -183,7 +183,7 @@ struct SleepGuardTests {
 
         #expect(sleepGuard.isAwake)
         #expect(!sleepGuard.isActive)
-        #expect(heldAssertionTypes() == allTypes)
+        #expect(heldAssertionTypes() == leaseTypes)
         #expect(sleepGuard.progress == 1)
 
         sleepGuard.holdForLeases(false)
@@ -201,10 +201,11 @@ struct SleepGuardTests {
 
         sleepGuard.holdForLeases(true)
         sleepGuard.activate()
+        #expect(heldAssertionTypes() == allTypes)
         sleepGuard.deactivate()
 
         #expect(!sleepGuard.isActive)
-        #expect(heldAssertionTypes() == allTypes)
+        #expect(heldAssertionTypes() == leaseTypes)
     }
 
     @Test func timerEndKeepsAssertionsForLeases() async throws {
@@ -218,7 +219,7 @@ struct SleepGuardTests {
         sleepGuard.activate(for: .milliseconds(200))
         try await waitUntil { !sleepGuard.isActive }
 
-        #expect(heldAssertionTypes() == allTypes)
+        #expect(heldAssertionTypes() == leaseTypes)
     }
 
     @Test func droppingLeasesKeepsTheManualSession() {
@@ -281,6 +282,7 @@ struct SleepGuardTests {
 }
 
 private let allTypes = Set(PowerAssertionKind.allCases.map(\.rawValue))
+private let leaseTypes = allTypes.subtracting([PowerAssertionKind.preventDisplaySleep.rawValue])
 
 private func failing(
     _ failingKind: PowerAssertionKind
