@@ -12,6 +12,9 @@ final class AppModel {
     let launchAtLogin: LaunchAtLogin
     /// The preset the current timer came from, cleared once it is extended.
     private(set) var chosenPreset: Duration?
+    /// Requests refused while listening is off, counted by app; cleared when listening turns on.
+    private(set) var refusals: [String: Int] = [:]
+    private(set) var lastRequest: LeaseRequest?
 
     @ObservationIgnored private let reminder: TimerReminder
 
@@ -50,7 +53,7 @@ final class AppModel {
             remaining: isTimed ? sleepGuard.remaining : nil,
             endDate: sleepGuard.endDate,
             startDate: sleepGuard.startDate,
-            heldBy: settings.listensForLeases ? leases.holders.map(\.app) : [],
+            heldBy: sleepGuard.isHeldByLeases ? leases.holders.map(\.app) : [],
             in: localization
         )
     }
@@ -84,19 +87,34 @@ final class AppModel {
     func apply(_ command: URLCommand) {
         switch command {
         case .hold(let id, let ttl):
-            guard settings.listensForLeases else { return }
+            guard accepts(from: Leases.app(of: id)) else { return }
             leases.hold(id, for: ttl)
         case .release(let id):
+            lastRequest = LeaseRequest(app: Leases.app(of: id), date: .now)
             leases.release(id)
         case .start(let duration):
-            guard settings.listensForLeases else { return }
-            start(duration)
+            guard accepts(from: Self.commandLineApp) else { return }
+            start(duration ?? settings.defaultDuration ?? Self.unlimitedStartFallback)
         case .extend:
-            guard settings.listensForLeases else { return }
+            guard accepts(from: Self.commandLineApp) else { return }
             extend()
         case .stop:
             stop()
         }
+    }
+
+    /// The app name given to `start` and `extend`, which carry no lease id.
+    static let commandLineApp = "teashot"
+    /// A start sent by another app always ends: without minutes it takes the default duration, or this one if that has no limit.
+    static let unlimitedStartFallback = Duration.seconds(60 * 60)
+
+    private func accepts(from app: String) -> Bool {
+        guard settings.listensForLeases else {
+            refusals[app, default: 0] += 1
+            return false
+        }
+        lastRequest = LeaseRequest(app: app, date: .now)
+        return true
     }
 
     private func followSettings() {
@@ -125,6 +143,7 @@ final class AppModel {
             Task { @MainActor in
                 guard let self else { return }
                 self.leases.isListening = self.settings.listensForLeases
+                if self.settings.listensForLeases { self.refusals.removeAll() }
                 self.followLeaseSettings()
             }
         }
@@ -164,4 +183,9 @@ final class AppModel {
             }
         }
     }
+}
+
+nonisolated struct LeaseRequest: Equatable {
+    let app: String
+    let date: Date
 }

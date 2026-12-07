@@ -62,7 +62,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         }
         listening.state = model.settings.listensForLeases ? .on : .off
         menu.addItem(listening)
-        let holders = model.settings.listensForLeases ? model.leases.holders : []
+        let holders = sleepGuard.isHeldByLeases ? model.leases.holders : []
         if !holders.isEmpty {
             menu.addItem(.sectionHeader(title: localization("Kept Awake By")))
             for holder in holders {

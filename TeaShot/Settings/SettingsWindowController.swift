@@ -12,6 +12,7 @@ final class SettingsWindowController: NSWindowController {
         tabs.tabStyle = .toolbar
         tabs.addTabViewItem(
             Self.tab(GeneralSettings(settings: model.settings, launchAtLogin: model.launchAtLogin), symbol: "gearshape"))
+        tabs.addTabViewItem(Self.tab(AutomationSettings(model: model), symbol: "gearshape.2"))
         tabs.addTabViewItem(Self.tab(AboutView(settings: model.settings), symbol: "info.circle"))
 
         let window = NSWindow(contentViewController: tabs)
@@ -38,7 +39,7 @@ final class SettingsWindowController: NSWindowController {
     private func localizeTabs() {
         withObservationTracking {
             let localization = Localization(settings.language)
-            let labels = [localization("General"), localization("About")]
+            let labels = [localization("General"), localization("Automation"), localization("About")]
             for (item, label) in zip(tabs.tabViewItems, labels) {
                 item.label = label
                 item.viewController?.title = label
@@ -82,13 +83,6 @@ private struct GeneralSettings: View {
                 } label: {
                     Text(localization("⌘E duration"))
                     Text(localization("What the shortcut and the main menu action start"))
-                }
-            }
-
-            Section(localization("Automation")) {
-                Toggle(isOn: $settings.listensForLeases) {
-                    Text(localization("Automatic listening"))
-                    Text(localization("Lets other apps keep the Mac awake while they work"))
                 }
             }
 

@@ -1,0 +1,91 @@
+import Foundation
+
+/// How to connect each kind of client to TeaShot: where the snippet goes, and the snippet itself.
+nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
+    case claudeCode
+    case codex
+    case shell
+    case otherApp
+
+    var id: Self { self }
+
+    func title(in localization: Localization) -> String {
+        switch self {
+        case .claudeCode: "Claude Code"
+        case .codex: "Codex"
+        case .shell: localization("Shell")
+        case .otherApp: localization("Other app")
+        }
+    }
+
+    func instructions(in localization: Localization) -> String {
+        switch self {
+        case .claudeCode:
+            localization(
+                "Add these hooks to ~/.claude/settings.json. Each prompt and each tool call renews a 30-minute lease, and the end of the turn releases it. Needs jq."
+            )
+        case .codex:
+            localization(
+                "Add these hooks to ~/.codex/hooks.json. Each prompt and each tool call renews a 30-minute lease, and the end of the turn releases it. Needs jq."
+            )
+        case .shell:
+            localization(
+                "Wrap a long command: TeaShot renews the lease while it runs and releases it when it ends, even after Ctrl-C."
+            )
+        case .otherApp:
+            localization(
+                "Open these URLs in the background. The id names your app before its first dash. Renew the lease before its ttl runs out."
+            )
+        }
+    }
+
+    var snippet: String {
+        switch self {
+        case .claudeCode:
+            return Self.hooks(
+                agent: "claude", renewOn: ["UserPromptSubmit", "PreToolUse"],
+                releaseOn: ["Stop", "StopFailure", "SessionEnd"], async: true)
+        case .codex:
+            return Self.hooks(
+                agent: "codex", renewOn: ["UserPromptSubmit", "PostToolUse"], releaseOn: ["Stop", "SessionEnd"],
+                async: false)
+        case .shell:
+            return """
+                teashot run -- make release
+                teashot run -- ./backup.sh --full
+                """
+        case .otherApp:
+            return """
+                teashot://hold?id=myapp-job42&ttl=600
+                teashot://release?id=myapp-job42
+
+                // Swift
+                let configuration = NSWorkspace.OpenConfiguration()
+                configuration.activates = false
+                NSWorkspace.shared.open(
+                    URL(string: "teashot://hold?id=myapp-job42&ttl=600")!,
+                    configuration: configuration)
+                """
+        }
+    }
+
+    /// The three apps refused most often, then how many others were refused.
+    static func refusalSummary(_ refusals: [String: Int]) -> String {
+        let sorted = refusals.sorted { ($1.value, $0.key) < ($0.value, $1.key) }
+        let named = sorted.prefix(3).map { "\($0.key) (\($0.value))" }.joined(separator: ", ")
+        return sorted.count > 3 ? "\(named) +\(sorted.count - 3)" : named
+    }
+
+    private static func hooks(agent: String, renewOn: [String], releaseOn: [String], async: Bool) -> String {
+        let session = "\(agent)-$(jq -r .session_id)"
+        func entry(_ event: String, _ command: String, async: Bool) -> String {
+            let flag = async ? "\"async\": true, " : ""
+            let escaped = command.replacingOccurrences(of: "\"", with: "\\\"")
+            return "    \"\(event)\": [\n      { \"hooks\": [{ \"type\": \"command\", \(flag)\"command\": \"\(escaped)\" }] }\n    ]"
+        }
+        let entries =
+            renewOn.map { entry($0, "teashot hold \(session) 1800", async: async) }
+            + releaseOn.map { entry($0, "teashot release \(session)", async: false) }
+        return "{\n  \"hooks\": {\n" + entries.joined(separator: ",\n") + "\n  }\n}"
+    }
+}

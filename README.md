@@ -112,62 +112,28 @@ pmset -g assertions | grep -A1 TeaShot
 
 ## Automation
 
-TeaShot can be driven by scripts, hooks and other tools, so the Mac stays awake exactly as long as an agent is working. **Automatic listening** is on by default. You can turn it off from the menu (<kbd>⌘L</kbd>) or in Settings, and no command can turn it back on. While it is off, `hold`, `start` and `extend` are refused. `release` and `stop` always work.
+TeaShot can keep the Mac awake on behalf of scripts, AI agents and other apps, for exactly as long as they work. **Automatic listening** is off by default: turn it on in **Settings > Automation** or from the menu (<kbd>⌘L</kbd>). No command can turn it on. While it is off, `hold`, `start` and `extend` are refused. `release` and `stop` always work.
 
-Everything goes through `teashot://` URLs. Open them with `open -g` so TeaShot does not take focus. Opening one launches TeaShot if it is not running; only the `teashot` wrapper below avoids that:
-
-| URL | Effect |
-| --- | --- |
-| `teashot://hold?id=ID&ttl=SECONDS` | Keeps the Mac awake for `SECONDS`, on behalf of `ID` |
-| `teashot://release?id=ID` | Ends the hold of `ID` |
-| `teashot://start` or `teashot://start?minutes=N` | Starts the manual session (`N` is 30, 60, 120, 240, 480 or 720) |
-| `teashot://extend` | Adds 30 minutes to the manual session |
-| `teashot://stop` | Stops the manual session |
-
-An `ID` is 1 to 64 characters among `a-z`, `0-9`, `.`, `_` and `-`. Several holds can overlap: the Mac stays awake until the last one is released or expires. Each hold is a lease. The `ttl` is chosen per call, from 10 seconds to 12 hours, and the hold ends by itself when it runs out, so a crashed script never keeps the Mac awake. Repeat the call to renew it.
+Each request is a lease: an id and a time to live, from 10 seconds to 12 hours. The client renews the lease while it works. The lease ends by itself if the client stops or crashes, so a crashed script never keeps the Mac awake. Requests are `teashot://` URLs; TeaShot opens no network port.
 
 The app ships a small wrapper, `teashot`, which Homebrew adds to your `PATH`. Without Homebrew, run it from `/Applications/TeaShot.app/Contents/Resources/teashot`.
 
 ```sh
-teashot hold ID [TTL]    # TTL in seconds, 900 by default
+teashot hold ID [TTL]       # TTL in seconds, 900 by default
 teashot release ID
-teashot on [MIN]         # start the manual session
-teashot extend           # add 30 minutes
-teashot off              # stop the manual session
+teashot run -- COMMAND...   # hold a lease while COMMAND runs
+teashot on [MIN]            # start the manual session (MIN: 30, 60, 120, 240, 480 or 720)
+teashot extend              # add 30 minutes
+teashot off                 # stop the manual session
 ```
 
-`hold`, `release`, `extend` and `off` do nothing when TeaShot is not running, so a TeaShot you quit is never relaunched. Only `on` can launch it. A wrong command, `ID` or `TTL` prints the usage on stderr and exits with status 2, without contacting TeaShot.
+**Settings > Automation** lists the active holds, names the apps refused while listening is off, and gives a ready-to-copy snippet for Claude Code, Codex, a shell command or another app.
 
-**Claude Code.** Add these hooks to `~/.claude/settings.json` to hold the Mac awake while a session works. Each prompt and each tool call renews a 30-minute lease, and the session releases it when it stops:
+<p align="center">
+  <img src="docs/screenshots/automation.png" width="520" alt="The Automation tab of TeaShot Settings: the listening switch, three active holds and the Claude Code hooks snippet">
+</p>
 
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "async": true,
-          "command": "teashot hold claude-$(jq -r .session_id) 1800" }] }
-    ],
-    "PreToolUse": [
-      { "hooks": [{ "type": "command", "async": true,
-          "command": "teashot hold claude-$(jq -r .session_id) 1800" }] }
-    ],
-    "Stop": [
-      { "hooks": [{ "type": "command",
-          "command": "teashot release claude-$(jq -r .session_id)" }] }
-    ],
-    "StopFailure": [
-      { "hooks": [{ "type": "command",
-          "command": "teashot release claude-$(jq -r .session_id)" }] }
-    ],
-    "SessionEnd": [
-      { "hooks": [{ "type": "command",
-          "command": "teashot release claude-$(jq -r .session_id)" }] }
-    ]
-  }
-}
-```
-
-Claude Code passes the hook input as JSON on stdin, and `jq -r .session_id` reads the session from it. This needs [`jq`](https://jqlang.org). Hook shells may not have Homebrew's bin directory on their `PATH`, so use the full path to `teashot` and `jq` (such as `/opt/homebrew/bin/teashot`) if they are not found.
+[docs/automation.md](docs/automation.md) describes the URLs, the leases, the `teashot` command and the hooks for Claude Code and Codex.
 
 ## Accessibility
 

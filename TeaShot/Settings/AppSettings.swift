@@ -26,7 +26,7 @@ final class AppSettings {
             Key.preventSystemSleep: true,
             Key.showRemainingTime: true,
             Key.offerExtendInReminder: true,
-            Key.listensForLeases: true,
+            Key.listensForLeases: false,
             Key.defaultDuration: 0,
             Key.reminderLead: 300,
             Key.language: AppLanguage.system.rawValue,

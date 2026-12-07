@@ -14,8 +14,14 @@ struct AppModelTests {
         defaults.removePersistentDomain(forName: Self.suiteName)
     }
 
+    private func listeningSettings() -> AppSettings {
+        let settings = AppSettings(defaults: defaults)
+        settings.listensForLeases = true
+        return settings
+    }
+
     private func makeModel() -> AppModel {
-        AppModel(settings: AppSettings(defaults: defaults))
+        AppModel(settings: listeningSettings())
     }
 
     @Test func holdKeepsTheMacAwake() async throws {
@@ -86,7 +92,7 @@ struct AppModelTests {
             guard attempts.count > 1 else { throw PowerAssertionError(kind: kind, code: kIOReturnError) }
             return try PowerAssertion(kind, reason: "TeaShot tests")
         }
-        let model = AppModel(settings: AppSettings(defaults: defaults), sleepGuard: sleepGuard)
+        let model = AppModel(settings: listeningSettings(), sleepGuard: sleepGuard)
         defer {
             model.stop()
             model.apply(.release(id: "t"))
@@ -123,7 +129,7 @@ struct AppModelTests {
         let clock = Clock()
         let wake = NotificationCenter()
         let model = AppModel(
-            settings: AppSettings(defaults: defaults), leases: Leases(now: { clock.now }), wakeNotifications: wake)
+            settings: listeningSettings(), leases: Leases(now: { clock.now }), wakeNotifications: wake)
         defer {
             model.stop()
             model.apply(.release(id: "t"))
@@ -136,5 +142,78 @@ struct AppModelTests {
 
         try await waitUntil { model.leases.expiries.isEmpty }
         try await waitUntil { !model.sleepGuard.isAwake }
+    }
+
+    @Test func refusedRequestsAreCountedPerApp() {
+        let model = AppModel(settings: AppSettings(defaults: defaults))
+
+        model.apply(.hold(id: "claude-a", ttl: .seconds(60)))
+        model.apply(.hold(id: "claude-b", ttl: .seconds(60)))
+        model.apply(.start(nil))
+        model.apply(.extend)
+
+        #expect(model.refusals == ["claude": 2, "teashot": 2])
+        #expect(!model.sleepGuard.isAwake)
+    }
+
+    @Test func releaseAndStopAreNeverCountedAsRefusals() {
+        let model = AppModel(settings: AppSettings(defaults: defaults))
+
+        model.apply(.release(id: "claude-a"))
+        model.apply(.stop)
+
+        #expect(model.refusals.isEmpty)
+    }
+
+    @Test func turningListeningOnClearsRefusals() async throws {
+        let model = AppModel(settings: AppSettings(defaults: defaults))
+        model.apply(.hold(id: "claude-a", ttl: .seconds(60)))
+
+        model.settings.listensForLeases = true
+
+        try await waitUntil { model.refusals.isEmpty }
+    }
+
+    @Test func acceptedRequestIsRecordedAsTheLastOne() {
+        let model = makeModel()
+        defer { model.apply(.release(id: "codex-x")) }
+
+        model.apply(.hold(id: "codex-x", ttl: .seconds(60)))
+
+        #expect(model.lastRequest?.app == "codex")
+    }
+
+    @Test func statusNamesNoHolderWhenTheLeaseHoldFailed() async throws {
+        let failing = SleepGuard { kind throws(PowerAssertionError) in
+            throw PowerAssertionError(kind: kind, code: kIOReturnError)
+        }
+        let model = AppModel(settings: listeningSettings(), sleepGuard: failing)
+        defer { model.apply(.release(id: "claude-x")) }
+
+        model.apply(.hold(id: "claude-x", ttl: .seconds(60)))
+        try await waitUntil { model.sleepGuard.failure != nil }
+
+        let atRest = StatusText(isActive: false, remaining: nil, endDate: nil, startDate: nil, in: model.localization)
+        #expect(model.status == atRest)
+    }
+
+    @Test func startWithoutMinutesUsesTheDefaultDuration() {
+        let model = makeModel()
+        defer { model.stop() }
+        model.settings.defaultDuration = .seconds(3_600)
+
+        model.apply(.start(nil))
+
+        #expect(model.sleepGuard.duration == .seconds(3_600))
+    }
+
+    @Test func startWithoutMinutesNeverRunsWithoutLimit() {
+        let model = makeModel()
+        defer { model.stop() }
+        model.settings.defaultDuration = nil
+
+        model.apply(.start(nil))
+
+        #expect(model.sleepGuard.duration == AppModel.unlimitedStartFallback)
     }
 }

@@ -19,6 +19,8 @@ final class SleepGuard {
     private(set) var failure: PowerAssertionError?
 
     @ObservationIgnored private var assertions: [PowerAssertion] = []
+    /// Whether `failure` comes from a lease hold, the only failure that dropping leases clears.
+    @ObservationIgnored private var leaseHoldFailed = false
     @ObservationIgnored private var countdown: Task<Void, Never>?
     @ObservationIgnored private let refreshInterval: Duration
     @ObservationIgnored private let makeAssertion: (PowerAssertionKind) throws(PowerAssertionError) -> PowerAssertion
@@ -75,15 +77,18 @@ final class SleepGuard {
     }
 
     /// Holds the assertions for leases independently of the manual session; on failure, sets `failure`,
-    /// and the next call with `true` tries again. Dropping leases at rest clears the failure.
+    /// and the next call with `true` tries again. Dropping leases at rest clears that failure, not a failed start.
     func holdForLeases(_ holding: Bool) {
         if holding {
             guard !isHeldByLeases else { return }
-            guard isActive || holdAssertions(kinds) else { return }
+            guard isActive || holdAssertions(kinds) else {
+                leaseHoldFailed = true
+                return
+            }
             isHeldByLeases = true
         } else {
-            // At rest nothing is held any more, so a failure from an earlier attempt no longer applies.
-            if !isActive, failure != nil { failure = nil }
+            // At rest nothing is held any more, so a failed lease hold no longer applies.
+            if !isActive, leaseHoldFailed { failure = nil }
             guard isHeldByLeases else { return }
             isHeldByLeases = false
             if !isActive { assertions.removeAll() }
@@ -109,6 +114,7 @@ final class SleepGuard {
     }
 
     private func holdAssertions(_ kinds: Set<PowerAssertionKind>) -> Bool {
+        leaseHoldFailed = false
         do {
             // Builds the new set before dropping the old one so the Mac is never left unguarded.
             assertions = try kinds.map { kind throws(PowerAssertionError) in try makeAssertion(kind) }
