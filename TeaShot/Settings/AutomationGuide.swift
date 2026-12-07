@@ -50,11 +50,11 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
         case .claudeCode:
             return Self.hooks(
                 agent: "claude", renewOn: ["UserPromptSubmit", "PreToolUse"],
-                releaseOn: ["Stop", "StopFailure", "SessionEnd"], ttl: 900)
+                releaseOn: ["Stop", "StopFailure", "SessionEnd"], ttl: 900, async: true)
         case .codex:
             return Self.hooks(
                 agent: "codex", renewOn: ["UserPromptSubmit", "PostToolUse"], releaseOn: ["Stop", "SessionEnd"],
-                ttl: 1800)
+                ttl: 1800, async: false)
         case .shell:
             return """
                 teashot run -- make release
@@ -89,16 +89,16 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
         return sorted.count > 3 ? "\(named) +\(sorted.count - 3)" : named
     }
 
-    /// Every hook runs in the foreground: an async hold could land after the Stop release and keep the lease alive.
-    private static func hooks(agent: String, renewOn: [String], releaseOn: [String], ttl: Int) -> String {
+    private static func hooks(agent: String, renewOn: [String], releaseOn: [String], ttl: Int, async: Bool) -> String {
         let session = "\(agent)-$(jq -r .session_id)"
-        func entry(_ event: String, _ command: String) -> String {
+        func entry(_ event: String, _ command: String, async: Bool) -> String {
+            let flag = async ? "\"async\": true, " : ""
             let escaped = command.replacingOccurrences(of: "\"", with: "\\\"")
-            return "    \"\(event)\": [\n      { \"hooks\": [{ \"type\": \"command\", \"command\": \"\(escaped)\" }] }\n    ]"
+            return "    \"\(event)\": [\n      { \"hooks\": [{ \"type\": \"command\", \(flag)\"command\": \"\(escaped)\" }] }\n    ]"
         }
         let entries =
-            renewOn.map { entry($0, "teashot hold \(session) \(ttl)") }
-            + releaseOn.map { entry($0, "teashot release \(session)") }
+            renewOn.map { entry($0, "teashot hold \(session) \(ttl)", async: async) }
+            + releaseOn.map { entry($0, "teashot release \(session)", async: false) }
         return "{\n  \"hooks\": {\n" + entries.joined(separator: ",\n") + "\n  }\n}"
     }
 }

@@ -22,12 +22,6 @@ struct AutomationGuideTests {
         #expect(commands(hooks["Stop"]) == ["teashot release claude-$(jq -r .session_id)"])
     }
 
-    @Test func claudeCodeHoldHooksFinishBeforeTheStopRelease() throws {
-        let hooks = try events(.claudeCode).values.flatMap { $0 }.flatMap { ($0["hooks"] as? [[String: Any]]) ?? [] }
-
-        #expect(hooks.allSatisfy { $0["async"] == nil })
-    }
-
     @Test func codexHooksAreValidJSON() throws {
         let hooks = try events(.codex)
 

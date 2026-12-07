@@ -120,10 +120,10 @@ Add these hooks to `~/.claude/settings.json`. Each prompt and each tool call ren
 {
   "hooks": {
     "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "teashot hold claude-$(jq -r .session_id) 900" }] }
+      { "hooks": [{ "type": "command", "async": true, "command": "teashot hold claude-$(jq -r .session_id) 900" }] }
     ],
     "PreToolUse": [
-      { "hooks": [{ "type": "command", "command": "teashot hold claude-$(jq -r .session_id) 900" }] }
+      { "hooks": [{ "type": "command", "async": true, "command": "teashot hold claude-$(jq -r .session_id) 900" }] }
     ],
     "Stop": [
       { "hooks": [{ "type": "command", "command": "teashot release claude-$(jq -r .session_id)" }] }
@@ -140,7 +140,7 @@ Add these hooks to `~/.claude/settings.json`. Each prompt and each tool call ren
 
 Claude Code passes the hook input as JSON on stdin, and `jq -r .session_id` reads the session id from it. Each session gets its own lease, so two sessions in parallel keep the Mac awake until both stop. This needs [`jq`](https://jqlang.org).
 
-Each hook waits for its command to finish, so a hold always reaches TeaShot before the release at the end of the turn. `teashot hold` returns at once, so the hooks do not slow Claude down.
+The hold hooks run in the background, so they never slow Claude down. Claude Code does not order them against the `Stop` hook: a hold that arrives after the release takes the lease again, and the Mac stays awake up to 15 more minutes.
 
 ## Codex
 
