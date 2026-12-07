@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private let model = AppModel()
     private var statusItem: StatusItemController?
+    private var isLaunched = false
 
     static func main() {
         let app = NSApplication.shared
@@ -18,15 +19,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = StatusItemController(model: model)
+        isLaunched = true
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
+        // A browser that launches TeaShot may not be identifiable yet, so a launching URL does nothing.
+        guard isLaunched else {
+            Self.urlLog.notice("Ignored URLs that launched TeaShot")
+            return
+        }
+        let sender = URLSender.ofCurrentEvent()
+        if case .browser(let id, _) = sender {
+            Self.urlLog.notice("Refused URLs from browser \(id, privacy: .public)")
+        }
         for url in urls {
             guard let command = URLCommand(url: url) else {
                 Self.urlLog.notice("Ignored URL: \(url.absoluteString, privacy: .public)")
                 continue
             }
-            model.apply(command)
+            model.apply(command, from: sender)
         }
     }
 

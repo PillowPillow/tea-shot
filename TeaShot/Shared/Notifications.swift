@@ -1,0 +1,70 @@
+import AppKit
+import OSLog
+import UserNotifications
+
+/// The app's one notification center delegate, shared by the features that post notifications.
+final class Notifications: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = Notifications()
+
+    let center = UNUserNotificationCenter.current()
+
+    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "TeaShot", category: "Notifications")
+    private var categories: [String: UNNotificationCategory] = [:]
+    private var handlers: [String: ([String: String]) -> Void] = [:]
+
+    override init() {
+        super.init()
+        center.delegate = self
+        // Clears notifications left by a crash, unless another copy sharing the bundle ID (or the test host) still owns them.
+        let bundleID = Bundle.main.bundleIdentifier ?? ""
+        if NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).count <= 1 {
+            center.removeAllPendingNotificationRequests()
+            center.removeAllDeliveredNotifications()
+        }
+    }
+
+    /// `setNotificationCategories` replaces every category, so each feature's one is kept here.
+    func setCategory(_ category: UNNotificationCategory) {
+        categories[category.identifier] = category
+        center.setNotificationCategories(Set(categories.values))
+    }
+
+    func onAction(_ action: String, perform handler: @escaping ([String: String]) -> Void) {
+        handlers[action] = handler
+    }
+
+    func post(_ request: UNNotificationRequest) {
+        Task {
+            do {
+                guard try await center.requestAuthorization(options: [.alert, .sound]) else { return }
+                try await center.add(request)
+            } catch {
+                logger.error("Notification failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    func remove(_ identifier: String) {
+        center.removePendingNotificationRequests(withIdentifiers: [identifier])
+        center.removeDeliveredNotifications(withIdentifiers: [identifier])
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        let action = response.actionIdentifier
+        var info: [String: String] = [:]
+        for case (let key as String, let value as String) in response.notification.request.content.userInfo {
+            info[key] = value
+        }
+        await MainActor.run { handlers[action]?(info) }
+    }
+}

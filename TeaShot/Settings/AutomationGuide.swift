@@ -24,7 +24,7 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .claudeCode:
             localization(
-                "Add these hooks to ~/.claude/settings.json. Each prompt and each tool call renews a 30-minute lease, and the end of the turn releases it. Needs jq."
+                "Add these hooks to ~/.claude/settings.json. Each prompt and each tool call renews a 15-minute lease, and the end of the turn releases it. Needs jq."
             )
         case .codex:
             localization(
@@ -50,11 +50,11 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
         case .claudeCode:
             return Self.hooks(
                 agent: "claude", renewOn: ["UserPromptSubmit", "PreToolUse"],
-                releaseOn: ["Stop", "StopFailure", "SessionEnd"], async: true)
+                releaseOn: ["Stop", "StopFailure", "SessionEnd"], ttl: 900, async: true)
         case .codex:
             return Self.hooks(
                 agent: "codex", renewOn: ["UserPromptSubmit", "PostToolUse"], releaseOn: ["Stop", "SessionEnd"],
-                async: false)
+                ttl: 1800, async: false)
         case .shell:
             return """
                 teashot run -- make release
@@ -84,7 +84,7 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
         return sorted.count > 3 ? "\(named) +\(sorted.count - 3)" : named
     }
 
-    private static func hooks(agent: String, renewOn: [String], releaseOn: [String], async: Bool) -> String {
+    private static func hooks(agent: String, renewOn: [String], releaseOn: [String], ttl: Int, async: Bool) -> String {
         let session = "\(agent)-$(jq -r .session_id)"
         func entry(_ event: String, _ command: String, async: Bool) -> String {
             let flag = async ? "\"async\": true, " : ""
@@ -92,7 +92,7 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
             return "    \"\(event)\": [\n      { \"hooks\": [{ \"type\": \"command\", \(flag)\"command\": \"\(escaped)\" }] }\n    ]"
         }
         let entries =
-            renewOn.map { entry($0, "teashot hold \(session) 1800", async: async) }
+            renewOn.map { entry($0, "teashot hold \(session) \(ttl)", async: async) }
             + releaseOn.map { entry($0, "teashot release \(session)", async: false) }
         return "{\n  \"hooks\": {\n" + entries.joined(separator: ",\n") + "\n  }\n}"
     }

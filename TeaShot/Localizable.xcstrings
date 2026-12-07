@@ -139,24 +139,24 @@
         }
       }
     },
-    "Add these hooks to ~/.claude/settings.json. Each prompt and each tool call renews a 30-minute lease, and the end of the turn releases it. Needs jq." : {
+    "Add these hooks to ~/.claude/settings.json. Each prompt and each tool call renews a 15-minute lease, and the end of the turn releases it. Needs jq." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade estos hooks a ~/.claude/settings.json. Cada prompt y cada llamada a una herramienta renueva una reserva de 30 minutos, y el final del turno la libera. Requiere jq."
+            "value" : "Añade estos hooks a ~/.claude/settings.json. Cada prompt y cada llamada a una herramienta renueva una reserva de 15 minutos, y el final del turno la libera. Requiere jq."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoutez ces hooks à ~/.claude/settings.json. Chaque prompt et chaque appel d'outil renouvelle un bail de 30 minutes, et la fin du tour le libère. Nécessite jq."
+            "value" : "Ajoutez ces hooks à ~/.claude/settings.json. Chaque prompt et chaque appel d'outil renouvelle un bail de 15 minutes, et la fin du tour le libère. Nécessite jq."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi questi hook a ~/.claude/settings.json. Ogni prompt e ogni chiamata a uno strumento rinnova un lease di 30 minuti, e la fine del turno lo rilascia. Richiede jq."
+            "value" : "Aggiungi questi hook a ~/.claude/settings.json. Ogni prompt e ogni chiamata a uno strumento rinnova un lease di 15 minuti, e la fine del turno lo rilascia. Richiede jq."
           }
         }
       }
@@ -179,6 +179,138 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aggiungi questi hook a ~/.codex/hooks.json. Ogni prompt e ogni chiamata a uno strumento rinnova un lease di 30 minuti, e la fine del turno lo rilascia. Richiede jq."
+          }
+        }
+      }
+    },
+    "Allow" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti"
+          }
+        }
+      }
+    },
+    "Allow %@ to keep your Mac awake?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Permitir que %@ mantenga tu Mac despierto?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser %@ à garder votre Mac éveillé ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentire a %@ di tenere sveglio il Mac?"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentita"
+          }
+        }
+      }
+    },
+    "An app asks once before it can keep the Mac awake. Browsers are always refused." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una app pide permiso una vez antes de poder mantener el Mac despierto. Los navegadores siempre se rechazan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une app demande une fois avant de pouvoir garder le Mac éveillé. Les navigateurs sont toujours refusés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un'app chiede una volta prima di poter tenere sveglio il Mac. I browser vengono sempre rifiutati."
+          }
+        }
+      }
+    },
+    "Apps" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        }
+      }
+    },
+    "Asking" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa"
           }
         }
       }
@@ -503,6 +635,50 @@
         }
       }
     },
+    "Decision for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decisión para %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décision pour %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decisione per %@"
+          }
+        }
+      }
+    },
+    "Don't Allow" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas autoriser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non consentire"
+          }
+        }
+      }
+    },
     "Extend by 30 min" : {
       "localizations" : {
         "es" : {
@@ -521,6 +697,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estendi di 30 min"
+          }
+        }
+      }
+    },
+    "Forget" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvidar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oublier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimentica"
           }
         }
       }
@@ -899,6 +1097,28 @@
         }
       }
     },
+    "No app has asked yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna app lo ha pedido aún"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune app n'a encore demandé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna app ha ancora chiesto"
+          }
+        }
+      }
+    },
     "No app keeps the Mac awake" : {
       "localizations" : {
         "es" : {
@@ -961,6 +1181,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop normale, il Mac può andare in stop"
+          }
+        }
+      }
+    },
+    "Not allowed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permitida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non consentita"
           }
         }
       }
@@ -1093,6 +1335,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rifiutato con ascolto disattivato: %@"
+          }
+        }
+      }
+    },
+    "Refused, %lld holds are already active: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazado, ya hay %1$lld reservas activas: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusé, %1$lld maintiens déjà actifs : %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rifiutato, %1$lld mantenimenti già attivi: %2$@"
           }
         }
       }
@@ -1427,24 +1691,24 @@
         }
       }
     },
-    "While it is off, requests to keep the Mac awake are refused. Release and stop always work." : {
+    "While it is off, requests to keep the Mac awake are refused." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desactivada, se rechazan las solicitudes para mantener el Mac despierto. Liberar y detener siempre funcionan."
+            "value" : "Desactivada, se rechazan las solicitudes para mantener el Mac despierto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Désactivée, les demandes pour garder le Mac éveillé sont refusées. Libérer et arrêter fonctionnent toujours."
+            "value" : "Désactivée, les demandes pour garder le Mac éveillé sont refusées."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando è disattivato, le richieste di tenere sveglio il Mac vengono rifiutate. Rilascio e arresto funzionano sempre."
+            "value" : "Quando è disattivato, le richieste di tenere sveglio il Mac vengono rifiutate."
           }
         }
       }
@@ -1489,6 +1753,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avvolgi un comando lungo: TeaShot rinnova il lease mentre è in esecuzione e lo rilascia alla fine, anche dopo Ctrl-C."
+          }
+        }
+      }
+    },
+    "automatic listening on" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "escucha automática activada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "écoute automatique activée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ascolto automatico attivo"
           }
         }
       }

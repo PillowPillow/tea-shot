@@ -18,7 +18,7 @@ struct AutomationGuideTests {
         let hooks = try events(.claudeCode)
 
         #expect(Set(hooks.keys) == ["UserPromptSubmit", "PreToolUse", "Stop", "StopFailure", "SessionEnd"])
-        #expect(commands(hooks["PreToolUse"]) == ["teashot hold claude-$(jq -r .session_id) 1800"])
+        #expect(commands(hooks["PreToolUse"]) == ["teashot hold claude-$(jq -r .session_id) 900"])
         #expect(commands(hooks["Stop"]) == ["teashot release claude-$(jq -r .session_id)"])
     }
 

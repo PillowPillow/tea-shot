@@ -15,6 +15,10 @@ final class AppSettings {
     var defaultDuration: Duration? { didSet { defaults.set(Self.seconds(defaultDuration), forKey: Key.defaultDuration) } }
     /// How long before the end the reminder fires; `.zero` disables it.
     var reminderLead: Duration { didSet { defaults.set(Self.seconds(reminderLead), forKey: Key.reminderLead) } }
+    /// The human's answer for each app that sent a `teashot://` URL, by bundle id.
+    var appDecisions: [String: AppDecision] {
+        didSet { defaults.set(appDecisions.mapValues(\.plist), forKey: Key.appDecisions) }
+    }
 
     @ObservationIgnored private let defaults: UserDefaults
 
@@ -41,6 +45,8 @@ final class AppSettings {
         defaultDuration = duration > 0 ? .seconds(duration) : nil
         reminderLead = .seconds(defaults.integer(forKey: Key.reminderLead))
         language = defaults.string(forKey: Key.language).flatMap(AppLanguage.init(rawValue:)) ?? .system
+        let decisions = defaults.dictionary(forKey: Key.appDecisions) as? [String: [String: Any]] ?? [:]
+        appDecisions = decisions.compactMapValues(AppDecision.init(plist:))
     }
 
     var assertionKinds: Set<PowerAssertionKind> {
@@ -65,5 +71,23 @@ final class AppSettings {
         static let defaultDuration = "defaultDurationSeconds"
         static let reminderLead = "reminderLeadSeconds"
         static let language = "language"
+        static let appDecisions = "appDecisions"
     }
+}
+
+nonisolated struct AppDecision: Equatable, Sendable {
+    let name: String
+    let isAllowed: Bool
+
+    init(name: String, isAllowed: Bool) {
+        self.name = name
+        self.isAllowed = isAllowed
+    }
+
+    fileprivate init?(plist: [String: Any]) {
+        guard let name = plist["name"] as? String, let isAllowed = plist["allowed"] as? Bool else { return nil }
+        self.init(name: name, isAllowed: isAllowed)
+    }
+
+    fileprivate var plist: [String: Any] { ["name": name, "allowed": isAllowed] }
 }

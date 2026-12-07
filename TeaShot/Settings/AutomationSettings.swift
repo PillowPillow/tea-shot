@@ -27,7 +27,7 @@ struct AutomationSettings: View {
             Section {
                 Toggle(isOn: $settings.listensForLeases) {
                     Text(localization("Automatic listening"))
-                    Text(localization("While it is off, requests to keep the Mac awake are refused. Release and stop always work."))
+                    Text(localization("While it is off, requests to keep the Mac awake are refused."))
                 }
                 if !model.refusals.isEmpty {
                     Label(refusalText(localization), systemImage: "exclamationmark.triangle.fill")
@@ -35,11 +35,37 @@ struct AutomationSettings: View {
                 }
             }
 
+            Section(localization("Apps")) {
+                let apps = senderApps
+                if apps.isEmpty {
+                    Text(localization("No app has asked yet"))
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(apps, id: \.id) { app in
+                    SenderRow(id: app.id, name: app.name, isAllowed: app.isAllowed, localization: localization) { allowed in
+                        model.decide(app: app.id, name: app.name, allowed: allowed)
+                    } forget: {
+                        model.forget(app: app.id)
+                    }
+                }
+                Text(localization("An app asks once before it can keep the Mac awake. Browsers are always refused."))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Section(localization("Active holds")) {
                 let leases = liveLeases
                 if leases.isEmpty {
                     Text(localization("No app keeps the Mac awake"))
                         .foregroundStyle(.secondary)
+                }
+                if let refused = model.refusedAtCap, model.leases.expiries.count >= Leases.maxCount {
+                    Label(
+                        localization("Refused, \(Leases.maxCount) holds are already active: \(refused.app)"),
+                        systemImage: "exclamationmark.triangle.fill"
+                    )
+                    .foregroundStyle(.orange)
                 }
                 if !leases.isEmpty, !model.sleepGuard.isHeldByLeases, let failure = model.sleepGuard.failure {
                     Label(
@@ -125,13 +151,19 @@ struct AutomationSettings: View {
             .sorted { $0.id < $1.id }
     }
 
+    private var senderApps: [(id: String, name: String, isAllowed: Bool?)] {
+        let decided = model.settings.appDecisions.map { (id: $0.key, name: $0.value.name, isAllowed: Optional($0.value.isAllowed)) }
+        let pending = model.pendingApprovals.map { (id: $0.key, name: $0.value, isAllowed: Bool?.none) }
+        return (decided + pending).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
     private func refusalText(_ localization: Localization) -> String {
         localization("Refused while listening is off: \(AutomationGuide.refusalSummary(model.refusals))")
     }
 
     private func leaseRow(_ lease: (id: String, expiry: Date), _ localization: Localization) -> some View {
         LeaseRow(id: lease.id, expiry: lease.expiry, localization: localization) {
-            model.apply(.release(id: lease.id))
+            model.leases.dismiss(lease.id)
         }
     }
 
@@ -170,6 +202,47 @@ private struct LeaseRow: View {
             let spokenID = "\(app) \(id.suffix(4))"
             Button(localization("Release"), action: release)
                 .accessibilityLabel(localization("Release \(spokenID)"))
+        }
+    }
+}
+
+private struct SenderRow: View {
+    let id: String
+    let name: String
+    let isAllowed: Bool?
+    let localization: Localization
+    let decide: (Bool) -> Void
+    let forget: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(verbatim: name)
+                .fontWeight(.medium)
+            Text(verbatim: id)
+                .font(.system(.footnote, design: .monospaced))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer()
+            Menu {
+                Button(localization("Allow")) { decide(true) }
+                Button(localization("Don't Allow")) { decide(false) }
+                Divider()
+                Button(localization("Forget"), action: forget)
+            } label: {
+                Text(verbatim: state)
+            }
+            .fixedSize()
+            .accessibilityLabel(localization("Decision for \(name)"))
+            .accessibilityValue(state)
+        }
+    }
+
+    private var state: String {
+        switch isAllowed {
+        case true?: localization("Allowed")
+        case false?: localization("Not allowed")
+        case nil: localization("Asking")
         }
     }
 }

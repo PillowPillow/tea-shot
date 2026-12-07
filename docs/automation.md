@@ -9,10 +9,22 @@ Automatic listening is **off by default**. Turn it on in **Settings > Automation
 While listening is off:
 
 - TeaShot refuses `hold`, `start` and `extend`.
-- `release` and `stop` always work, so a client can always let the Mac sleep.
+- `release` and `stop` still work, so a client can let the Mac sleep. [Senders](#senders) lists the exceptions.
 - The Automation tab counts the refused requests per app, for example "Refused while listening is off: claude (3), teashot (1)". The count resets when you turn listening on.
 
 Turning listening off drops every active hold at once.
+
+## Senders
+
+TeaShot checks which app sent each URL.
+
+- **The command line.** The `teashot` command, `open`, `osascript` and scripts cannot be identified: the process that sent the URL has already exited. TeaShot accepts them as above; turning listening on is their consent.
+- **Browsers.** Every app that can open web pages is refused, for every command, `release` and `stop` included. A web page cannot keep the Mac awake or stop a session.
+- **Other apps**, such as Slack, Mail or an Electron app, need your approval once. The first request from an app is refused, and a notification asks "Allow Slack to keep your Mac awake?" with **Allow** and **Don't Allow**. TeaShot asks only while listening is on, and asks once per app until you answer. The app renews its request soon, so the next one goes through once you allow it.
+  - An allowed app works like the command line.
+  - A refused app cannot `hold`, `start`, `extend` or `stop`. It can always `release`.
+
+The **Apps** list in **Settings > Automation** shows each app with an answer or a question pending, and lets you allow it, refuse it, or forget it. Forgetting an app makes TeaShot ask again. If notifications are off for TeaShot, no question appears: answer in this list instead.
 
 ## Leases
 
@@ -23,11 +35,12 @@ Each request to keep the Mac awake is a **lease**: an id and a time to live (TTL
 - `release` ends the lease at once.
 - A lease that is not renewed ends by itself when its TTL runs out. A client that crashes or forgets to release never keeps the Mac awake for longer than its last TTL.
 - Several leases can overlap. The Mac stays awake until the last one ends.
+- A lease keeps the Mac awake but lets the screen turn off, so the screen lock still happens while an agent works. It takes the **While TeaShot is active** options in Settings, except **Keep the display on**. A manual session keeps the screen on as before.
 - TeaShot keeps at most 32 leases. A hold with a 33rd id is refused; renewing an existing id always works.
 
 The app name is the part of the id before its first dash: `claude-4f2a9c1e` belongs to `claude`. The menu and the Automation tab show leases by app name. An id is 1 to 64 characters among `a-z`, `0-9`, `.`, `_` and `-`.
 
-The **Active holds** list in **Settings > Automation** shows each lease, its app, the time left and a **Release** button.
+The **Active holds** list in **Settings > Automation** shows each lease, its app, the time left and a **Release** button. A lease released with this button is refused for 15 minutes, so its client cannot take it back at its next renewal.
 
 ## Transport
 
@@ -42,9 +55,9 @@ Every request is a `teashot://` URL. TeaShot has no network listener.
 | `teashot://extend` | Adds 30 minutes to a timed manual session |
 | `teashot://stop` | Stops the manual session |
 
-A request from another app never starts a session without a limit.
+A request from another app never starts a session without a limit, and never ends a running session sooner: if the manual session has no limit or ends later, `start` leaves it unchanged. To shorten it, send `stop`, then `start`.
 
-Open the URLs in the background, so TeaShot does not take focus. Opening a `teashot://` URL launches TeaShot if it is not running.
+Open the URLs in the background, so TeaShot does not take focus. Opening a `teashot://` URL launches TeaShot if it is not running, but that first URL does nothing: send it again once TeaShot runs. `teashot on` is the only CLI command that launches TeaShot, so run it twice in that case.
 
 ```sh
 open -g "teashot://hold?id=myapp-job42&ttl=600"
@@ -90,21 +103,21 @@ teashot run -- ./backup.sh --full
 
 - The lease id is the command name followed by the shell's process id, for example `make-48213`.
 - The lease has a TTL of 120 seconds and `run` renews it every 60 seconds.
-- When the command ends, `run` releases the lease and exits with the command's status. Ctrl-C and `kill` also release it.
+- When the command ends, `run` releases the lease and exits with the command's status. Ctrl-C stops the command and releases the lease at once. A `kill` sent to `run` alone takes effect only when the command ends.
 - If TeaShot is not running when the command starts, the command runs without a lease.
 
 ## Claude Code
 
-Add these hooks to `~/.claude/settings.json`. Each prompt and each tool call renews a 30-minute lease, and the end of the turn releases it. **Settings > Automation > Claude Code** shows the same snippet, with a **Copy** button.
+Add these hooks to `~/.claude/settings.json`. Each prompt and each tool call renews a 15-minute lease, and the end of the turn releases it. **Settings > Automation > Claude Code** shows the same snippet, with a **Copy** button.
 
 ```json
 {
   "hooks": {
     "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "async": true, "command": "teashot hold claude-$(jq -r .session_id) 1800" }] }
+      { "hooks": [{ "type": "command", "async": true, "command": "teashot hold claude-$(jq -r .session_id) 900" }] }
     ],
     "PreToolUse": [
-      { "hooks": [{ "type": "command", "async": true, "command": "teashot hold claude-$(jq -r .session_id) 1800" }] }
+      { "hooks": [{ "type": "command", "async": true, "command": "teashot hold claude-$(jq -r .session_id) 900" }] }
     ],
     "Stop": [
       { "hooks": [{ "type": "command", "command": "teashot release claude-$(jq -r .session_id)" }] }
@@ -120,6 +133,8 @@ Add these hooks to `~/.claude/settings.json`. Each prompt and each tool call ren
 ```
 
 Claude Code passes the hook input as JSON on stdin, and `jq -r .session_id` reads the session id from it. Each session gets its own lease, so two sessions in parallel keep the Mac awake until both stop. This needs [`jq`](https://jqlang.org).
+
+The hold hooks run in the background, so they never slow Claude down. Claude Code does not order them against the `Stop` hook: a hold that arrives after the release takes the lease again, and the Mac stays awake up to 15 more minutes.
 
 ## Codex
 
@@ -153,7 +168,7 @@ Unverified: these hooks assume that the Codex hook input has a `session_id` fiel
 ## Troubleshooting
 
 - **`teashot: command not found` in a hook.** Hook shells may not have Homebrew's bin directory on their `PATH`. Use the full path to `teashot` and `jq`, such as `/opt/homebrew/bin/teashot`. **Settings > Automation** shows the path of the wrapper inside the app.
-- **Nothing happens.** Check that listening is on. While it is off, the Automation tab names the apps whose requests it refused.
+- **Nothing happens.** Check that listening is on. While it is off, the Automation tab names the apps whose requests it refused. If the client is an app, check that the **Apps** list allows it.
 - **"These holds do not keep the Mac awake".** macOS refused the power assertion. The menu shows the error. The next renewal tries again.
 - **To see what TeaShot holds**, run `pmset -g assertions | grep -A1 TeaShot`.
 
