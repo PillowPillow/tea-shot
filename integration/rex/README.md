@@ -74,7 +74,7 @@ pcall(dofile, [[/Applications/TeaShot.app/Contents/Resources/teashot-rex.lua]])
 
 - The script ships inside TeaShot, so a TeaShot update also updates it. Nothing is copied.
 - `pcall` keeps your configuration working if TeaShot moves or is deleted: Rex skips the line.
-- Running the command again replaces the 2 lines; it never adds them twice.
+- Running the command again replaces the 2 lines; it never adds them twice. It also stops the running script before Rex starts a new one, and keeps the settings that its own `KEY=VALUE` pairs do not change.
 
 From then on, Rex starts the script each time it loads `init.lua`: when Rex starts, and at each `rex config reload`. The script runs as a detached `rex do teashot-rex.lua --all` process. A lock file, `~/Library/Caches/teashot-rex.pid`, keeps one instance at a time.
 
