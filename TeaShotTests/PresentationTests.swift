@@ -21,6 +21,22 @@ struct CupLevelTests {
         #expect(glyph.size == NSSize(width: 18, height: 18))
         #expect(glyph.isTemplate)
     }
+
+    @Test func steamShowsOnlyWhileListening() {
+        #expect(opaqueRowsAboveTheCup(CupGlyph.image(level: 0, listening: true)) > 0)
+        #expect(opaqueRowsAboveTheCup(CupGlyph.image(level: 0, listening: false)) == 0)
+    }
+
+    private func opaqueRowsAboveTheCup(_ image: NSImage) -> Int {
+        let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: 18, pixelsHigh: 18, bitsPerSample: 8, samplesPerPixel: 4,
+            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+        image.draw(in: NSRect(x: 0, y: 0, width: 18, height: 18))
+        NSGraphicsContext.restoreGraphicsState()
+        return (0..<3).filter { y in (0..<18).contains { x in (bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.2 } }.count
+    }
 }
 
 private let french = Localization(.french)

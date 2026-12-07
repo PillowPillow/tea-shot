@@ -28,9 +28,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     private func updateButton() {
         guard let button = statusItem.button else { return }
-        button.image = CupGlyph.image(level: CupGlyph.level(for: model.sleepGuard.progress))
+        let listening = model.settings.listensForLeases
+        button.image = CupGlyph.image(level: CupGlyph.level(for: model.sleepGuard.progress), listening: listening)
         button.title = timeText.map { " \($0)" } ?? ""
-        button.setAccessibilityLabel("TeaShot, \(model.status.spoken)")
+        let listeningText = listening ? ", \(model.localization("automatic listening on"))" : ""
+        button.setAccessibilityLabel("TeaShot, \(model.status.spoken)\(listeningText)")
     }
 
     private var timeText: String? {
