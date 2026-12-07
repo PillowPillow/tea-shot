@@ -60,7 +60,7 @@ local states, apps, held = {}, {}, {}
 local function leaseID(block)
   local name = (apps[block] or "rex"):lower():gsub("[^a-z0-9._-]", "")
   if name == "" then name = "rex" end
-  local uuid = tostring(block):gsub("^block:", ""):gsub("[^a-z0-9]", "")
+  local uuid = tostring(block):gsub("^block:", ""):lower():gsub("[^a-z0-9]", "")
   return name:sub(1, 40) .. "-" .. uuid:sub(1, 12)
 end
 
@@ -101,7 +101,9 @@ end
 -- Rebuilds every state from the panes that exist now: covers missed events and closed panes.
 local function scan()
   local seen = {}
-  for _, session in ipairs(rex.call("session.list").sessions or {}) do
+  local listed, list = pcall(rex.call, "session.list")
+  if not listed then return end
+  for _, session in ipairs(list.sessions or {}) do
     local ok, view = pcall(rex.call, "session.attach", { session_id = session.session_id })
     view = ok and (view.view or view) or {}
     for _, window in ipairs(view.windows or {}) do

@@ -29,7 +29,15 @@ final class SettingsWindowController: NSWindowController {
         fatalError("init(coder:) is not supported")
     }
 
-    func present() {
+    enum Tab: Int {
+        case general, automation, about
+    }
+
+    func present(_ tab: Tab? = nil) {
+        if let tab {
+            tabs.selectedTabViewItemIndex = tab.rawValue
+            window?.title = tabs.tabViewItems[tab.rawValue].label
+        }
         launchAtLogin.refresh()
         NSApp.activate()
         showWindow(nil)

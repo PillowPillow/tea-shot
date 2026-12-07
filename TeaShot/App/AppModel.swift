@@ -19,6 +19,8 @@ final class AppModel {
     private(set) var refusedAtCap: LeaseRequest?
     /// Apps asked whether they may keep the Mac awake and not answered yet, by bundle id, with their name.
     private(set) var pendingApprovals: [String: String] = [:]
+    /// Shows the Settings tab where a pending question can be answered.
+    @ObservationIgnored var onShowAutomation: (() -> Void)?
 
     @ObservationIgnored private let reminder: TimerReminder
     @ObservationIgnored private let approvals: any ApprovalAsking
@@ -43,6 +45,7 @@ final class AppModel {
         sleepGuard.holdForLeases(leases.isHolding)
         reminder.onExtend = { [weak self] in self?.extend() }
         approvals.onAnswer = { [weak self] id, name, allowed in self?.decide(app: id, name: name, allowed: allowed) }
+        approvals.onOpen = { [weak self] in self?.onShowAutomation?() }
         followSettings()
         // The expiry timer may run late across sleep; drop the leases that lapsed meanwhile.
         wakeNotifications.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) {
@@ -110,7 +113,10 @@ final class AppModel {
         case .hold(let id, let ttl):
             let app = Leases.app(of: id)
             guard accepts(from: app, sender: sender) else { return }
-            if !leases.hold(id, for: ttl), leases.isFull(for: id) {
+            let isNew = leases.expiries[id] == nil
+            if leases.hold(id, for: ttl) {
+                if isNew { refusedAtCap = nil }
+            } else if leases.isFull(for: id) {
                 refusedAtCap = LeaseRequest(app: app, date: .now)
             }
         case .release(let id):
@@ -147,6 +153,8 @@ final class AppModel {
             if refusals[app] != nil || refusals.count < Leases.maxCount { refusals[app, default: 0] += 1 }
             return false
         }
+        // `followLeaseSettings` passes the switch on to the leases only on a later turn.
+        if !leases.isListening { leases.isListening = true }
         guard let approved = isApproved(sender) else {
             if case .app(let id, let name) = sender, pendingApprovals[id] == nil {
                 pendingApprovals[id] = name

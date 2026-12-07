@@ -10,6 +10,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     init(model: AppModel) {
         self.model = model
         super.init()
+        model.onShowAutomation = { [weak self] in self?.settingsWindow.present(.automation) }
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu

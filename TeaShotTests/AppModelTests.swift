@@ -143,6 +143,18 @@ struct AppModelTests {
         try await waitUntil { !model.sleepGuard.isAwake }
     }
 
+    @Test func holdRightAfterListeningTurnsOnIsKept() async throws {
+        let model = makeModel()
+        defer { model.apply(.release(id: "t")) }
+        model.settings.listensForLeases = false
+        try await waitUntil { !model.leases.isListening }
+
+        model.settings.listensForLeases = true
+        model.apply(.hold(id: "t", ttl: .seconds(60)))
+
+        #expect(model.leases.expiries["t"] != nil)
+    }
+
     @Test func refusedRequestsAreCountedPerApp() {
         let model = AppModel(settings: AppSettings(defaults: defaults))
 
@@ -439,6 +451,17 @@ struct AppModelTests {
         #expect(approvals.withdrawn == [Self.slackID])
     }
 
+    @Test func openingTheQuestionShowsTheAutomationSettings() {
+        let approvals = ApprovalRecorder()
+        let model = makeModel(approvals: approvals)
+        var opened = 0
+        model.onShowAutomation = { opened += 1 }
+
+        approvals.onOpen?()
+
+        #expect(opened == 1)
+    }
+
     @Test func forgettingAnAppAsksAgain() {
         let approvals = ApprovalRecorder()
         let model = makeModel(approvals: approvals)
@@ -455,6 +478,7 @@ struct AppModelTests {
 
 private final class ApprovalRecorder: ApprovalAsking {
     var onAnswer: ((_ id: String, _ name: String, _ allowed: Bool) -> Void)?
+    var onOpen: (() -> Void)?
     private(set) var asked: [String] = []
     private(set) var withdrawn: [String] = []
 
