@@ -108,4 +108,25 @@ struct LeasesTests {
 
         try await waitUntil { !leases.isHolding && leases.holders.isEmpty }
     }
+
+    @Test func dismissedIdIsRefusedUntilTheDismissalEnds() {
+        let (leases, clock) = makeLeases()
+        leases.hold("make-1", for: .seconds(120))
+
+        leases.dismiss("make-1")
+
+        #expect(!leases.isHolding)
+        #expect(!leases.hold("make-1", for: .seconds(120)))
+        #expect(leases.hold("make-2", for: .seconds(120)))
+        clock.advance(Leases.dismissal.timeInterval + 1)
+        #expect(leases.hold("make-1", for: .seconds(120)))
+    }
+
+    @Test func isFullOnlyForANewIdAtTheCap() {
+        let (leases, _) = makeLeases()
+        for n in 0..<Leases.maxCount { leases.hold("app-\(n)", for: .seconds(120)) }
+
+        #expect(leases.isFull(for: "app-new"))
+        #expect(!leases.isFull(for: "app-0"))
+    }
 }
