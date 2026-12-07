@@ -130,7 +130,7 @@ teashot off                 # stop the manual session
 **Settings > Automation** lists the active holds, names the apps refused while listening is off, and gives a ready-to-copy snippet for Claude Code, Codex, a shell command or another app.
 
 <p align="center">
-  <img src="docs/screenshots/automation.png" width="520" alt="The Automation tab of TeaShot Settings: the listening switch, three active holds and the Claude Code hooks snippet">
+  <img src="docs/screenshots/automation.png" width="632" alt="The Automation tab of TeaShot Settings: the listening switch, three active holds and the Claude Code hooks snippet">
 </p>
 
 [docs/automation.md](docs/automation.md) describes the URLs, the leases, the `teashot` command and the hooks for Claude Code and Codex.
