@@ -36,7 +36,10 @@ end
 local lock = sh([[
   pid=$(cat "$1" 2>/dev/null)
   if [ -n "$pid" ] && ps -o command= -p "$pid" 2>/dev/null | grep -q teashot-rex; then exit 1; fi
-  echo "$PPID" > "$1"
+  [ "$(cat "$1" 2>/dev/null)" = "$pid" ] && rm -f "$1"
+  # noclobber: of two bridges started together, only the first creates the lock.
+  set -C
+  echo "$PPID" > "$1" 2>/dev/null || exit 1
 ]], lockPath)
 if not lock.ok then rex.stop(0) end
 
