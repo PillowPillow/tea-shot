@@ -1,27 +1,41 @@
 import SwiftUI
 
-/// The Settings window: native toolbar tabs hosting the SwiftUI forms.
+/// The Settings window: a sidebar of panes, each a scrolling form.
 final class SettingsWindowController: NSWindowController {
-    private let settings: AppSettings
+    enum Tab: Int, CaseIterable, Identifiable {
+        case general, automation, about
+
+        var id: Self { self }
+
+        var symbol: String {
+            switch self {
+            case .general: "gearshape"
+            case .automation: "bolt.badge.automatic"
+            case .about: "info.circle"
+            }
+        }
+
+        func title(in localization: Localization) -> String {
+            switch self {
+            case .general: localization("General")
+            case .automation: localization("Automation")
+            case .about: localization("About")
+            }
+        }
+    }
+
     private let launchAtLogin: LaunchAtLogin
-    private let tabs = NSTabViewController()
+    private let navigation = SettingsNavigation()
 
     init(model: AppModel) {
-        settings = model.settings
         launchAtLogin = model.launchAtLogin
-        tabs.tabStyle = .toolbar
-        tabs.addTabViewItem(
-            Self.tab(GeneralSettings(settings: model.settings, launchAtLogin: model.launchAtLogin), symbol: "gearshape"))
-        tabs.addTabViewItem(Self.tab(AutomationSettings(model: model), symbol: "gearshape.2"))
-        tabs.addTabViewItem(Self.tab(AboutView(settings: model.settings), symbol: "info.circle"))
-
-        let window = NSWindow(contentViewController: tabs)
-        window.styleMask = [.titled, .closable]
-        window.toolbarStyle = .preference
+        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model, navigation: navigation)))
+        window.styleMask = [.titled, .closable, .fullSizeContentView]
+        window.toolbarStyle = .unified
+        window.setContentSize(NSSize(width: 720, height: 560))
         window.isReleasedWhenClosed = false
         window.center()
         super.init(window: window)
-        localizeTabs()
     }
 
     @available(*, unavailable)
@@ -29,41 +43,51 @@ final class SettingsWindowController: NSWindowController {
         fatalError("init(coder:) is not supported")
     }
 
-    enum Tab: Int {
-        case general, automation, about
-    }
-
     func present(_ tab: Tab? = nil) {
-        if let tab {
-            tabs.selectedTabViewItemIndex = tab.rawValue
-            window?.title = tabs.tabViewItems[tab.rawValue].label
-        }
+        if let tab { navigation.tab = tab }
         launchAtLogin.refresh()
         NSApp.activate()
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
     }
+}
 
-    private func localizeTabs() {
-        withObservationTracking {
-            let localization = Localization(settings.language)
-            let labels = [localization("General"), localization("Automation"), localization("About")]
-            for (item, label) in zip(tabs.tabViewItems, labels) {
-                item.label = label
-                item.viewController?.title = label
+@Observable
+final class SettingsNavigation {
+    var tab = SettingsWindowController.Tab.general
+}
+
+private struct SettingsView: View {
+    let model: AppModel
+    @Bindable var navigation: SettingsNavigation
+
+    var body: some View {
+        let localization = model.localization
+        NavigationSplitView {
+            List(SettingsWindowController.Tab.allCases, selection: Binding($navigation.tab)) { tab in
+                VStack(spacing: 4) {
+                    Image(systemName: tab.symbol)
+                        .font(.system(size: 24))
+                        .frame(height: 30)
+                    Text(tab.title(in: localization))
+                        .font(.callout)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
             }
-            window?.title = labels[max(0, tabs.selectedTabViewItemIndex)]
-        } onChange: { [weak self] in
-            Task { @MainActor in self?.localizeTabs() }
+            .navigationSplitViewColumnWidth(120)
+            .toolbar(removing: .sidebarToggle)
+        } detail: {
+            Group {
+                switch navigation.tab {
+                case .general: GeneralSettings(settings: model.settings, launchAtLogin: model.launchAtLogin)
+                case .automation: AutomationSettings(model: model)
+                case .about: AboutView(settings: model.settings)
+                }
+            }
+            .navigationTitle(navigation.tab.title(in: localization))
         }
-    }
-
-    private static func tab(_ view: some View, symbol: String) -> NSTabViewItem {
-        let host = NSHostingController(rootView: view.frame(width: 520))
-        host.sizingOptions = .preferredContentSize
-        let item = NSTabViewItem(viewController: host)
-        item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-        return item
+        .environment(\.locale, localization.locale)
     }
 }
 
@@ -82,7 +106,9 @@ private struct GeneralSettings: View {
                     isOn: Binding(
                         get: { launchAtLogin.isEnabled },
                         set: { launchAtLogin.setEnabled($0) }
-                    ))
+                    )
+                )
+                .smallScroller()
                 Picker(selection: $settings.defaultDuration) {
                     Text(localization("No Limit")).tag(Duration?.none)
                     ForEach(SleepGuard.presets, id: \.self) { preset in
@@ -138,7 +164,6 @@ private struct GeneralSettings: View {
             }
         }
         .formStyle(.grouped)
-        .fixedSize(horizontal: false, vertical: true)
         .environment(\.locale, localization.locale)
     }
 }
@@ -181,6 +206,6 @@ struct AboutView: View {
                 .foregroundStyle(.tertiary)
         }
         .padding(32)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

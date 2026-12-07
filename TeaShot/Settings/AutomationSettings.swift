@@ -22,6 +22,7 @@ struct AutomationSettings: View {
                 )
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+                .smallScroller()
             }
 
             Section {
@@ -83,6 +84,7 @@ struct AutomationSettings: View {
                                     .frame(minHeight: Self.holdRowHeight)
                             }
                         }
+                        .smallScroller()
                     }
                     .frame(height: Self.holdRowHeight * (CGFloat(Self.visibleHolds) + 0.5))
                     Text(localization("\(leases.count) holds"))
@@ -108,8 +110,8 @@ struct AutomationSettings: View {
                         Text(guide.title(in: localization)).tag(guide)
                     }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
+                // A segmented control cannot shrink below its labels, which widens the whole form.
+                .pickerStyle(.menu)
                 Text(guide.instructions(in: localization))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -119,7 +121,9 @@ struct AutomationSettings: View {
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(8)
+                        .smallScroller()
                 }
+                .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)
                 .frame(height: 170)
                 .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
                 HStack {
@@ -139,7 +143,6 @@ struct AutomationSettings: View {
             }
         }
         .formStyle(.grouped)
-        .fixedSize(horizontal: false, vertical: true)
         .environment(\.locale, localization.locale)
     }
 
