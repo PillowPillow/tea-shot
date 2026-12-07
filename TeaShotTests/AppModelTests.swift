@@ -107,6 +107,29 @@ struct AppModelTests {
         #expect(model.sleepGuard.failure == nil)
     }
 
+    @Test func stoppingASessionStartedAfterAFailedHoldKeepsTheLeasesHeld() async throws {
+        final class Attempts { var count = 0 }
+        let attempts = Attempts()
+        let sleepGuard = SleepGuard { kind throws(PowerAssertionError) in
+            attempts.count += 1
+            guard attempts.count > 1 else { throw PowerAssertionError(kind: kind, code: kIOReturnError) }
+            return try PowerAssertion(kind, reason: "TeaShot tests")
+        }
+        let model = AppModel(settings: listeningSettings(), sleepGuard: sleepGuard)
+        defer {
+            model.stop()
+            model.apply(.release(id: "t"))
+        }
+
+        model.apply(.hold(id: "t", ttl: .seconds(60)))
+        try await waitUntil { model.sleepGuard.failure != nil }
+        model.start(nil)
+        model.stop()
+
+        #expect(model.sleepGuard.isAwake)
+        #expect(model.sleepGuard.isHeldByLeases)
+    }
+
     @Test func statusDropsHoldersWhenListeningIsOff() async throws {
         let model = makeModel()
         defer {

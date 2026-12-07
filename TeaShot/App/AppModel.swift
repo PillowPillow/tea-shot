@@ -76,6 +76,8 @@ final class AppModel {
         sleepGuard.activate(for: duration, holding: settings.assertionKinds)
         guard sleepGuard.failure == nil else { return }
         chosenPreset = duration
+        // Retries a lease hold that failed, so the session's end keeps the Mac awake for live leases.
+        sleepGuard.holdForLeases(leases.isHolding)
     }
 
     func extend() {

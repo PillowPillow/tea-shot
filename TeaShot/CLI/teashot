@@ -49,7 +49,7 @@ run() {
        sleep 60 & nap=$!
        wait "$nap"
        kill -0 $$ 2>/dev/null || exit 0
-       running && send hold "id=$id&ttl=120" 2>/dev/null
+       running && load_token && send hold "id=$id&ttl=120" 2>/dev/null
      done) </dev/null >/dev/null 2>&1 &
     renewer=$!
   fi
@@ -58,7 +58,7 @@ run() {
     kill "$renewer" 2>/dev/null
     # The release must land after any hold the renewer already sent.
     wait "$renewer" 2>/dev/null
-    running && send release "id=$id" 2>/dev/null
+    running && load_token 2>/dev/null && send release "id=$id" 2>/dev/null
     renewer=
   }
   started=
