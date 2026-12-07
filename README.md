@@ -88,7 +88,7 @@ make install
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings.png" width="632" alt="The TeaShot Settings window: launch at login, default duration, menu bar, sleep options, end-of-timer reminder and language">
+  <img src="docs/screenshots/settings.png" width="766" alt="The General pane of TeaShot Settings: launch at login, default duration, menu bar, sleep options and end-of-timer reminder">
 </p>
 
 > To add a language, see [CONTRIBUTING.md](CONTRIBUTING.md#translations).
@@ -110,6 +110,33 @@ macOS releases the assertions automatically if TeaShot quits or crashes, so your
 pmset -g assertions | grep -A1 TeaShot
 ```
 
+## Automation
+
+TeaShot can keep the Mac awake on behalf of scripts, AI agents and other apps, for exactly as long as they work. **Automatic listening** is off by default: turn it on in **Settings > Automation** or from the menu (<kbd>⌘L</kbd>). No command can turn it on. While it is off, `hold`, `start` and `extend` are refused. `release` and `stop` always work.
+
+Each request is a lease: an id and a time to live, from 10 seconds to 12 hours. The client renews the lease while it works. The lease ends by itself if the client stops or crashes, so a crashed script never keeps the Mac awake. Requests are `teashot://` URLs; TeaShot opens no network port. Each URL carries a token that TeaShot writes to `~/Library/Application Support/TeaShot/token`, so a web page cannot send one.
+
+The app ships a small wrapper, `teashot`, which Homebrew adds to your `PATH`. Without Homebrew, run it from `/Applications/TeaShot.app/Contents/Resources/teashot`.
+
+```sh
+teashot hold ID [TTL]       # TTL in seconds, 900 by default
+teashot release ID
+teashot run -- COMMAND...   # hold a lease while COMMAND runs
+teashot integration list    # integrations with other tools, such as rex, and their state
+teashot integration install|uninstall NAME
+teashot on [MIN]            # start the manual session (MIN: 30, 60, 120, 240, 480 or 720)
+teashot extend              # add 30 minutes
+teashot off                 # stop the manual session
+```
+
+**Settings > Automation** lists the active holds, names the apps refused while listening is off, and gives a ready-to-copy snippet for Claude Code, Codex, a shell command or another app.
+
+<p align="center">
+  <img src="docs/screenshots/automation.png" width="766" alt="The Automation pane of TeaShot Settings: the listening switch, the token note, three active holds and the client picker">
+</p>
+
+[docs/automation.md](docs/automation.md) describes the URLs, the leases, the `teashot` command and the hooks for Claude Code and Codex. If you use [Rex](https://www.superlogical.com/rex), [TeaShot for Rex](integration/rex/README.md) keeps the Mac awake while any pane reports that it works, with no hook to write.
+
 ## Accessibility
 
 - VoiceOver reads the full state on the menu bar item in the interface language, for example "TeaShot, Awake for another 2 hours, until 12:43". Durations are spelled out, and the state never depends on the cup drawing alone.
@@ -118,7 +145,7 @@ pmset -g assertions | grep -A1 TeaShot
 
 ## Privacy
 
-TeaShot has no network access and no analytics. It runs in the App Sandbox without the network entitlement, with the Hardened Runtime enabled.
+TeaShot has no network access and no analytics. It runs in the App Sandbox without the network entitlement, with the Hardened Runtime enabled. Outside its container, it reads and writes only `~/Library/Application Support/TeaShot/`, which holds the automation token.
 
 ## Limits
 
@@ -146,8 +173,9 @@ TeaShot is a native Swift 6 app (AppKit and SwiftUI), built as a universal binar
 
 | Folder | Contents |
 | --- | --- |
-| `App/` | `AppDelegate` (entry point) and `AppModel`, which coordinates the features |
-| `SleepGuard/` | `PowerAssertion` (IOKit wrapper) and `SleepGuard` (assertions and timer) |
+| `App/` | `AppDelegate` (entry point), `AppModel`, which coordinates the features, `URLCommand` (`teashot://` parsing) and `URLToken` (the token every URL carries) |
+| `CLI/` | `teashot`, the shell wrapper around the URL commands |
+| `SleepGuard/` | `PowerAssertion` (IOKit wrapper), `SleepGuard` (assertions and timer) and `Leases` (holds taken by other apps) |
 | `MenuBar/` | `StatusItemController` (AppKit menu bar item and menu), `CupGlyph`, `StatusText` |
 | `Settings/` | `AppSettings` (UserDefaults), `LaunchAtLogin` (`SMAppService`), `SettingsWindowController` (SwiftUI forms) |
 | `Reminder/` | `TimerReminder` (end-of-timer notification) |

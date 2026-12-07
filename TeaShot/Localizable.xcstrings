@@ -51,6 +51,28 @@
         }
       }
     },
+    "%lld holds" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld reservas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld maintiens"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mantenimenti"
+          }
+        }
+      }
+    },
     "%lld min" : {
       "localizations" : {
         "es" : {
@@ -91,6 +113,160 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Info"
+          }
+        }
+      }
+    },
+    "Active holds" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reservas activas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintiens actifs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenimenti attivi"
+          }
+        }
+      }
+    },
+    "Add these hooks to ~/.claude/settings.json. Each prompt and each tool call renews a 15-minute lease, and the end of the turn releases it. Needs jq." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade estos hooks a ~/.claude/settings.json. Cada prompt y cada llamada a una herramienta renueva una reserva de 15 minutos, y el final del turno la libera. Requiere jq."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez ces hooks à ~/.claude/settings.json. Chaque prompt et chaque appel d'outil renouvelle un bail de 15 minutes, et la fin du tour le libère. Nécessite jq."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi questi hook a ~/.claude/settings.json. Ogni prompt e ogni chiamata a uno strumento rinnova un lease di 15 minuti, e la fine del turno lo rilascia. Richiede jq."
+          }
+        }
+      }
+    },
+    "Add these hooks to ~/.codex/hooks.json. Each prompt and each tool call renews a 30-minute lease, and the end of the turn releases it. Needs jq." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade estos hooks a ~/.codex/hooks.json. Cada prompt y cada llamada a una herramienta renueva una reserva de 30 minutos, y el final del turno la libera. Requiere jq."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez ces hooks à ~/.codex/hooks.json. Chaque prompt et chaque appel d'outil renouvelle un bail de 30 minutes, et la fin du tour le libère. Nécessite jq."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi questi hook a ~/.codex/hooks.json. Ogni prompt e ogni chiamata a uno strumento rinnova un lease di 30 minuti, e la fine del turno lo rilascia. Richiede jq."
+          }
+        }
+      }
+    },
+    "Automatic Listening" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escucha automática"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute automatique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascolto automatico"
+          }
+        }
+      }
+    },
+    "Automatic listening" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escucha automática"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute automatique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascolto automatico"
+          }
+        }
+      }
+    },
+    "Automation" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automazione"
+          }
+        }
+      }
+    },
+    "Awake for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despierto para %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éveillé pour %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglio per %@"
           }
         }
       }
@@ -233,6 +409,72 @@
         }
       }
     },
+    "Client" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Client"
+          }
+        }
+      }
+    },
+    "Connect an app" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar una app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter une app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collega un'app"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia"
+          }
+        }
+      }
+    },
     "Could not create the %@ assertion (code %@)." : {
       "localizations" : {
         "en" : {
@@ -257,6 +499,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossibile creare l'asserzione %1$@ (codice %2$@)."
+          }
+        }
+      }
+    },
+    "Each request carries the token stored in ~/Library/Application Support/TeaShot/token, so a web page cannot send one. To change the token, delete the file and restart TeaShot." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada solicitud lleva el token guardado en ~/Library/Application Support/TeaShot/token, así que una página web no puede enviar ninguna. Para cambiar el token, borra el archivo y reinicia TeaShot."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque demande porte le jeton enregistré dans ~/Library/Application Support/TeaShot/token : une page web ne peut donc pas en envoyer. Pour changer le jeton, supprimez le fichier et relancez TeaShot."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni richiesta porta il token salvato in ~/Library/Application Support/TeaShot/token, quindi una pagina web non può inviarne. Per cambiare il token, elimina il file e riavvia TeaShot."
           }
         }
       }
@@ -301,6 +565,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Generali"
+          }
+        }
+      }
+    },
+    "If teashot is not found, use its full path: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si no se encuentra teashot, usa su ruta completa: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si teashot est introuvable, utilisez son chemin complet : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se teashot non viene trovato, usa il suo percorso completo: %@"
           }
         }
       }
@@ -415,6 +701,50 @@
         }
       }
     },
+    "Kept Awake By" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenido despierto por"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenu éveillé par"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenuto sveglio da"
+          }
+        }
+      }
+    },
+    "Kept awake by %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenido despierto por %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenu éveillé par %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenuto sveglio da %@"
+          }
+        }
+      }
+    },
     "Language" : {
       "localizations" : {
         "es" : {
@@ -437,6 +767,28 @@
         }
       }
     },
+    "Last request: %@, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última solicitud: %1$@, %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière demande : %1$@, %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultima richiesta: %1$@, %2$@"
+          }
+        }
+      }
+    },
     "Launch at login" : {
       "localizations" : {
         "es" : {
@@ -455,6 +807,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apri al login"
+          }
+        }
+      }
+    },
+    "Let scripts and AI agents keep the Mac awake while they work. Each request is a lease: it lasts a few minutes, the app renews it, and it ends by itself if the app stops or crashes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite que scripts y agentes de IA mantengan el Mac despierto mientras trabajan. Cada solicitud es una reserva: dura unos minutos, la app la renueva y termina sola si la app se detiene o falla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez des scripts et des agents IA garder le Mac éveillé pendant qu'ils travaillent. Chaque demande est un bail : il dure quelques minutes, l'app le renouvelle, et il prend fin tout seul si l'app s'arrête ou plante."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti a script e agenti IA di tenere sveglio il Mac mentre lavorano. Ogni richiesta è un lease: dura qualche minuto, l'app lo rinnova e termina da solo se l'app si ferma o va in crash."
           }
         }
       }
@@ -547,6 +921,28 @@
         }
       }
     },
+    "No app keeps the Mac awake" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna app mantiene el Mac despierto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune app ne garde le Mac éveillé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna app tiene sveglio il Mac"
+          }
+        }
+      }
+    },
     "Normal sleep" : {
       "localizations" : {
         "es" : {
@@ -635,6 +1031,50 @@
         }
       }
     },
+    "Open these URLs in the background, with the token from ~/Library/Application Support/TeaShot/token. The id names your app before its first dash. Renew the lease before its ttl runs out. An app in the App Sandbox cannot read the token." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre estas URL en segundo plano, con el token de ~/Library/Application Support/TeaShot/token. El id nombra tu app antes de su primer guion. Renueva la reserva antes de que se agote su ttl. Una app en el App Sandbox no puede leer el token."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez ces URL en arrière-plan, avec le jeton de ~/Library/Application Support/TeaShot/token. L'id nomme votre app avant son premier tiret. Renouvelez le bail avant la fin de son ttl. Une app dans l'App Sandbox ne peut pas lire le jeton."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri questi URL in background, con il token di ~/Library/Application Support/TeaShot/token. L'id indica la tua app prima del primo trattino. Rinnova il lease prima che scada il suo ttl. Un'app nell'App Sandbox non può leggere il token."
+          }
+        }
+      }
+    },
+    "Other app" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altra app"
+          }
+        }
+      }
+    },
     "Quit TeaShot" : {
       "localizations" : {
         "es" : {
@@ -657,6 +1097,116 @@
         }
       }
     },
+    "Refused while listening is off: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazado con la escucha desactivada: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusé, écoute désactivée : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rifiutato con ascolto disattivato: %@"
+          }
+        }
+      }
+    },
+    "Refused, %lld holds are already active: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazado, ya hay %1$lld reservas activas: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusé, %1$lld maintiens déjà actifs : %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rifiutato, %1$lld mantenimenti già attivi: %2$@"
+          }
+        }
+      }
+    },
+    "Release" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liberar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libérer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilascia"
+          }
+        }
+      }
+    },
+    "Release %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liberar %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libérer %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilascia %@"
+          }
+        }
+      }
+    },
+    "Run this once. Rex then keeps the Mac awake while a pane reports that it works, agents in a sandbox included. teashot integration uninstall rex removes it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecútalo una vez. Rex mantiene luego el Mac despierto mientras un panel indica que trabaja, incluidos los agentes en un sandbox. teashot integration uninstall rex lo quita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancez-la une fois. Rex garde ensuite le Mac éveillé tant qu'un panneau signale qu'il travaille, y compris les agents dans un bac à sable. teashot integration uninstall rex la retire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eseguilo una volta. Rex tiene poi sveglio il Mac finché un pannello segnala che lavora, compresi gli agenti in una sandbox. teashot integration uninstall rex lo rimuove."
+          }
+        }
+      }
+    },
     "Settings…" : {
       "localizations" : {
         "es" : {
@@ -675,6 +1225,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impostazioni…"
+          }
+        }
+      }
+    },
+    "Shell" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell"
           }
         }
       }
@@ -767,6 +1339,28 @@
         }
       }
     },
+    "TeaShot cannot read or write ~/Library/Application Support/TeaShot/token, so it refuses every request." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TeaShot no puede leer ni escribir ~/Library/Application Support/TeaShot/token, así que rechaza todas las solicitudes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TeaShot ne peut ni lire ni écrire ~/Library/Application Support/TeaShot/token : il refuse donc toutes les demandes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TeaShot non può leggere né scrivere ~/Library/Application Support/TeaShot/token, quindi rifiuta ogni richiesta."
+          }
+        }
+      }
+    },
     "The Mac can go to sleep in %@." : {
       "localizations" : {
         "es" : {
@@ -785,6 +1379,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il Mac potrà andare in stop tra %@."
+          }
+        }
+      }
+    },
+    "These holds do not keep the Mac awake: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas reservas no mantienen el Mac despierto: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces maintiens ne gardent pas le Mac éveillé : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questi mantenimenti non tengono sveglio il Mac: %@"
           }
         }
       }
@@ -877,6 +1493,94 @@
         }
       }
     },
+    "While it is off, requests to keep the Mac awake are refused." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivada, se rechazan las solicitudes para mantener el Mac despierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivée, les demandes pour garder le Mac éveillé sont refusées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando è disattivato, le richieste di tenere sveglio il Mac vengono rifiutate."
+          }
+        }
+      }
+    },
+    "With contributions by %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con contribuciones de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec les contributions de %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con i contributi di %@"
+          }
+        }
+      }
+    },
+    "Wrap a long command: TeaShot renews the lease while it runs and releases it when it ends, even after Ctrl-C." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envuelve un comando largo: TeaShot renueva la reserva mientras se ejecuta y la libera al terminar, incluso tras Ctrl-C."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encadrez une commande longue : TeaShot renouvelle le bail pendant qu'elle tourne et le libère à la fin, même après Ctrl-C."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvolgi un comando lungo: TeaShot rinnova il lease mentre è in esecuzione e lo rilascia alla fine, anche dopo Ctrl-C."
+          }
+        }
+      }
+    },
+    "automatic listening on" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "escucha automática activada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "écoute automatique activée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ascolto automatico attivo"
+          }
+        }
+      }
+    },
     "caffeinate -s · ignored by macOS on battery" : {
       "localizations" : {
         "es" : {
@@ -895,6 +1599,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "caffeinate -s · ignorato da macOS a batteria"
+          }
+        }
+      }
+    },
+    "ends in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "termina en %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fin dans %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "termina tra %@"
           }
         }
       }

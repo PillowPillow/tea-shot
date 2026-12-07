@@ -6,8 +6,19 @@ nonisolated struct StatusText: Equatable {
     let subtitle: String?
     let spoken: String
 
-    init(isActive: Bool, remaining: Duration?, endDate: Date?, startDate: Date?, in localization: Localization) {
+    /// A manual session wins over leases; `apps` names the apps holding leases, already sorted.
+    init(
+        isActive: Bool, remaining: Duration?, endDate: Date?, startDate: Date?, heldBy apps: [String] = [],
+        in localization: Localization
+    ) {
         guard isActive else {
+            if !apps.isEmpty {
+                let names = apps.joined(separator: ", ")
+                title = localization("Awake for \(names)")
+                subtitle = nil
+                spoken = localization("Kept awake by \(names)")
+                return
+            }
             title = localization("Normal sleep")
             subtitle = nil
             spoken = localization("Normal sleep, the Mac can go to sleep")

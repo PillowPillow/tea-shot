@@ -15,6 +15,7 @@ cask "teashot" do
   depends_on macos: :sonoma
 
   app "TeaShot.app"
+  binary "#{appdir}/TeaShot.app/Contents/Resources/teashot"
 
   # TeaShot is not notarized: Gatekeeper blocks the first launch while the quarantine attribute is set.
   postflight_steps do
@@ -23,5 +24,8 @@ cask "teashot" do
 
   uninstall quit: "io.github.pillowpillow.teashot"
 
-  zap trash: "~/Library/Containers/io.github.pillowpillow.teashot"
+  zap trash: [
+    "~/Library/Application Support/TeaShot",
+    "~/Library/Containers/io.github.pillowpillow.teashot",
+  ]
 end

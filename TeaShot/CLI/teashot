@@ -1,0 +1,119 @@
+#!/bin/sh
+# teashot: control TeaShot from the command line.
+# Ships as TeaShot.app/Contents/Resources/teashot (the Homebrew cask links it into the PATH).
+# Only on launches TeaShot: the other commands do nothing when it is not running.
+usage() {
+  echo "usage: teashot hold|release ID [TTL] | run -- COMMAND... | integration list|install|uninstall|status [NAME] | on [MIN] | extend | off" >&2
+  exit 2
+}
+# ID: 1 to 64 of a-z, 0-9, dot, underscore, dash (letters spelled out so no locale widens the range).
+valid_id() {
+  case "$1" in
+    '' | *[!abcdefghijklmnopqrstuvwxyz0123456789._-]*) return 1 ;;
+  esac
+  [ "${#1}" -le 64 ]
+}
+# TTL: whole seconds from 10 to 43200.
+valid_ttl() {
+  case "$1" in
+    '' | *[!0123456789]*) return 1 ;;
+  esac
+  [ "${#1}" -le 5 ] && [ "$1" -ge 10 ] && [ "$1" -le 43200 ]
+}
+running() { pgrep -xqU "$(id -u)" TeaShot; }
+# TeaShot writes this file at its first launch; its entitlements grant this folder alone.
+token_file="$HOME/Library/Application Support/TeaShot/token"
+load_token() {
+  token=$(cat "$token_file" 2>/dev/null)
+  case "$token" in
+    '' | *[!0123456789abcdef]*)
+      echo "teashot: no valid token in $token_file; launch TeaShot once to create it" >&2
+      return 1 ;;
+  esac
+}
+# send COMMAND [QUERY]: opens teashot://COMMAND with the token, in the background.
+send() { open -g "teashot://$1?${2:+$2&}token=$token"; }
+# run: holds a lease named after the command while it runs; the command's status is returned unchanged.
+run() {
+  [ "$1" = "--" ] && shift
+  [ $# -gt 0 ] || usage
+  name=$(basename -- "$1" | tr ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz | tr -cd abcdefghijklmnopqrstuvwxyz0123456789._)
+  id="$(printf %.50s "${name:-run}")-$$"
+  renewer=
+  if running && load_token; then
+    send hold "id=$id&ttl=120" 2>/dev/null
+    # kill -0 $$: the renewer ends with this shell even when it dies by a signal it cannot trap.
+    # The sleep runs in the background so TERM interrupts it at once; an open in flight finishes first.
+    (trap 'kill "$nap" 2>/dev/null; exit 0' TERM
+     while :; do
+       sleep 60 & nap=$!
+       wait "$nap"
+       kill -0 $$ 2>/dev/null || exit 0
+       running && load_token && send hold "id=$id&ttl=120" 2>/dev/null
+     done) </dev/null >/dev/null 2>&1 &
+    renewer=$!
+  fi
+  finish() {
+    [ -n "$renewer" ] || return 0
+    kill "$renewer" 2>/dev/null
+    # The release must land after any hold the renewer already sent.
+    wait "$renewer" 2>/dev/null
+    running && load_token 2>/dev/null && send release "id=$id" 2>/dev/null
+    renewer=
+  }
+  started=
+  # The INT trap runs once the command has returned, so $? is the command's own status.
+  trap 'status=$?; finish; [ -n "$started" ] && exit "$status"; exit 130' INT
+  trap 'finish; exit 143' TERM
+  started=1
+  "$@"
+  status=$?
+  finish
+  exit "$status"
+}
+# integration: runs Resources/teashot-integration-NAME install|uninstall|status (see integration/README.md).
+integration() {
+  self=$0
+  while [ -L "$self" ]; do
+    link=$(readlink "$self")
+    case "$link" in /*) self=$link ;; *) self=$(dirname -- "$self")/$link ;; esac
+  done
+  dir=$(cd -- "$(dirname -- "$self")" && pwd)
+  case "$1" in
+    list)
+      for tool in "$dir"/teashot-integration-*; do
+        [ -f "$tool" ] || continue
+        printf '%s\t%s\n' "${tool##*/teashot-integration-}" "$(TEASHOT="$dir/teashot" sh "$tool" status 2>/dev/null)"
+      done ;;
+    install | uninstall | status)
+      case "$2" in '' | *[!abcdefghijklmnopqrstuvwxyz0123456789-]*) usage ;; esac
+      tool="$dir/teashot-integration-$2"
+      [ -f "$tool" ] || { echo "teashot: no integration named $2 (teashot integration list)" >&2; exit 2; }
+      TEASHOT="$dir/teashot" exec sh "$tool" "$1" ;;
+    *) usage ;;
+  esac
+}
+case "$1" in
+  integration) shift
+           integration "$@" ;;
+  hold)    valid_id "$2" && valid_ttl "${3:-900}" || usage
+           running || exit 0
+           load_token || exit 1
+           send hold "id=$2&ttl=${3:-900}" ;;
+  release) valid_id "$2" || usage
+           running || exit 0
+           load_token || exit 1
+           send release "id=$2" ;;
+  run)     shift
+           run "$@" ;;
+  on)      case "${2-30}" in 30 | 60 | 120 | 240 | 480 | 720) ;; *) usage ;; esac
+           load_token || exit 1
+           send start "${2:+minutes=$2}" ;;
+  extend)  running || exit 0
+           load_token || exit 1
+           send extend ;;
+  off)     running || exit 0
+           load_token || exit 1
+           send stop ;;
+  *)       usage ;;
+esac

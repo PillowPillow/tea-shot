@@ -28,9 +28,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     private func updateButton() {
         guard let button = statusItem.button else { return }
-        button.image = CupGlyph.image(level: CupGlyph.level(for: model.sleepGuard.progress))
+        let listening = model.settings.listensForLeases
+        button.image = CupGlyph.image(level: CupGlyph.level(for: model.sleepGuard.progress), listening: listening)
         button.title = timeText.map { " \($0)" } ?? ""
-        button.setAccessibilityLabel("TeaShot, \(model.status.spoken)")
+        let listeningText = listening ? ", \(model.localization("automatic listening on"))" : ""
+        button.setAccessibilityLabel("TeaShot, \(model.status.spoken)\(listeningText)")
     }
 
     private var timeText: String? {
@@ -53,6 +55,24 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             let failureLine = NSMenuItem(title: failure.message(in: localization), action: nil, keyEquivalent: "")
             failureLine.isEnabled = false
             menu.addItem(failureLine)
+        }
+
+        menu.addItem(.separator())
+
+        let listening = actionItem(localization("Automatic Listening"), key: "l") { [model] in
+            model.settings.listensForLeases.toggle()
+        }
+        listening.state = model.settings.listensForLeases ? .on : .off
+        menu.addItem(listening)
+        let holders = sleepGuard.isHeldByLeases ? model.leases.holders : []
+        if !holders.isEmpty {
+            menu.addItem(.sectionHeader(title: localization("Kept Awake By")))
+            for holder in holders {
+                let title = holder.count > 1 ? "\(holder.app) (\(holder.count))" : holder.app
+                let row = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+                row.isEnabled = false
+                menu.addItem(row)
+            }
         }
 
         menu.addItem(.separator())

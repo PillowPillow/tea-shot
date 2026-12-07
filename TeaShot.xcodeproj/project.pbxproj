@@ -21,7 +21,26 @@
 		7EA500000000000000000031 /* TeaShotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TeaShotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		7EA500000000000000000053 /* Exceptions for "integration" folder in "TeaShot" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+				rex/README.md,
+			);
+			target = 7EA500000000000000000010 /* TeaShot */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		7EA500000000000000000052 /* integration */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7EA500000000000000000053 /* Exceptions for "integration" folder in "TeaShot" target */,
+			);
+			path = integration;
+			sourceTree = "<group>";
+		};
 		7EA500000000000000000012 /* TeaShot */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TeaShot;
@@ -56,6 +75,7 @@
 			isa = PBXGroup;
 			children = (
 				7EA500000000000000000012 /* TeaShot */,
+				7EA500000000000000000052 /* integration */,
 				7EA500000000000000000032 /* TeaShotTests */,
 				7EA500000000000000000003 /* Products */,
 			);
@@ -87,6 +107,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				7EA500000000000000000012 /* TeaShot */,
+				7EA500000000000000000052 /* integration */,
 			);
 			name = TeaShot;
 			packageProductDependencies = (
@@ -282,6 +303,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = TeaShot;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Nicolas Gaignoux";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_FILE = "TeaShot-Info.plist";
 				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -312,6 +334,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = TeaShot;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Nicolas Gaignoux";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_FILE = "TeaShot-Info.plist";
 				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

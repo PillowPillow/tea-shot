@@ -1,6 +1,6 @@
 import AppKit
 
-/// The menu bar glyph: a glass shot cup whose tea level shows the time left.
+/// The menu bar glyph: a glass shot cup whose tea level shows the time left, steaming while automatic listening is on.
 nonisolated enum CupGlyph {
     private static let cupSize: CGFloat = 18
 
@@ -10,9 +10,10 @@ nonisolated enum CupGlyph {
         return min(1, (progress * 4).rounded(.up) / 4)
     }
 
-    static func image(level: Double) -> NSImage {
+    static func image(level: Double, listening: Bool = false) -> NSImage {
         let image = NSImage(size: NSSize(width: cupSize, height: cupSize), flipped: true) { _ in
             drawCup(level: level)
+            if listening { drawSteam() }
             return true
         }
         image.isTemplate = true
@@ -59,6 +60,20 @@ nonisolated enum CupGlyph {
         NSRect(x: 0, y: surface, width: cupSize, height: cupSize - surface).fill()
         NSGraphicsContext.restoreGraphicsState()
     }
+
+    private static func drawSteam() {
+        NSColor.black.set()
+        let steam = NSBezierPath()
+        for x in [6.4, 9.6] {
+            steam.move(to: NSPoint(x: x, y: 3.2))
+            steam.curve(
+                to: NSPoint(x: x, y: 0.4), controlPoint1: NSPoint(x: x - 0.9, y: 2.4),
+                controlPoint2: NSPoint(x: x + 0.9, y: 1.4))
+        }
+        steam.lineWidth = 1.1
+        steam.lineCapStyle = .round
+        steam.stroke()
+    }
 }
 
 extension NSBezierPath {
@@ -70,4 +85,5 @@ extension NSBezierPath {
             controlPoint2: NSPoint(x: end.x + 2 / 3 * (control.x - end.x), y: end.y + 2 / 3 * (control.y - end.y))
         )
     }
+
 }

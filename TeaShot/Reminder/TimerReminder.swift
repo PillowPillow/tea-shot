@@ -1,31 +1,25 @@
-import AppKit
 import OSLog
 import UserNotifications
 
 /// Warns before a timer ends, optionally offering to extend it from the notification.
-final class TimerReminder: NSObject, UNUserNotificationCenterDelegate {
+final class TimerReminder {
     nonisolated static let extendAction = "teashot.extend"
     private nonisolated static let category = "teashot.reminder"
     private nonisolated static let requestID = "teashot.reminder"
 
     var onExtend: (() -> Void)?
 
-    private let center = UNUserNotificationCenter.current()
+    private let notifications: Notifications
+    private var center: UNUserNotificationCenter { notifications.center }
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "TeaShot", category: "TimerReminder")
     private let instance = UUID().uuidString
     private var generation = 0
     private var issued: [String] = []
     private var scheduledEnd: Date?
 
-    override init() {
-        super.init()
-        center.delegate = self
-        // Clears reminders left by a crash, unless another copy sharing the bundle ID (or the test host) still owns them.
-        let bundleID = Bundle.main.bundleIdentifier ?? ""
-        if NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).count <= 1 {
-            center.removeAllPendingNotificationRequests()
-            center.removeAllDeliveredNotifications()
-        }
+    init(notifications: Notifications = .shared) {
+        self.notifications = notifications
+        notifications.onAction(Self.extendAction) { [weak self] in self?.onExtend?() }
     }
 
     nonisolated static func fireDate(end: Date, lead: Duration, now: Date = .now) -> Date? {
@@ -41,9 +35,7 @@ final class TimerReminder: NSObject, UNUserNotificationCenterDelegate {
         guard let end, let fire = Self.fireDate(end: end, lead: lead) else { return }
 
         let extend = UNNotificationAction(identifier: Self.extendAction, title: localization("Extend by 30 min"))
-        center.setNotificationCategories([
-            UNNotificationCategory(identifier: Self.category, actions: [extend], intentIdentifiers: [])
-        ])
+        notifications.setCategory(UNNotificationCategory(identifier: Self.category, actions: [extend], intentIdentifiers: []))
         let content = UNMutableNotificationContent()
         content.title = "TeaShot"
         content.body = localization("The Mac can go to sleep in \(RemainingFormat.spoken(lead, in: localization)).")
@@ -81,20 +73,5 @@ final class TimerReminder: NSObject, UNUserNotificationCenterDelegate {
         guard delivered else { return }
         center.removeDeliveredNotifications(withIdentifiers: issued)
         issued.removeAll()
-    }
-
-    nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
-    }
-
-    nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
-        guard response.actionIdentifier == Self.extendAction else { return }
-        await MainActor.run { onExtend?() }
     }
 }
