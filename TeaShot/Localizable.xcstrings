@@ -1141,6 +1141,28 @@
         }
       }
     },
+    "Run this once. Rex then keeps the Mac awake while a pane reports that it works, agents in a sandbox included. teashot integration uninstall rex removes it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecútalo una vez. Rex mantiene luego el Mac despierto mientras un panel indica que trabaja, incluidos los agentes en un sandbox. teashot integration uninstall rex lo quita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancez-la une fois. Rex garde ensuite le Mac éveillé tant qu'un panneau signale qu'il travaille, y compris les agents dans un bac à sable. teashot integration uninstall rex la retire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eseguilo una volta. Rex tiene poi sveglio il Mac finché un pannello segnala che lavora, compresi gli agenti in una sandbox. teashot integration uninstall rex lo rimuove."
+          }
+        }
+      }
+    },
     "Settings…" : {
       "localizations" : {
         "es" : {

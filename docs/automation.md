@@ -68,6 +68,8 @@ TeaShot ships a POSIX shell wrapper at `TeaShot.app/Contents/Resources/teashot`.
 teashot hold ID [TTL]       # TTL in seconds, from 10 to 43200, 900 by default
 teashot release ID
 teashot run -- COMMAND...   # hold a lease while COMMAND runs
+teashot integration list    # integrations with other tools, such as rex, and their state
+teashot integration install|uninstall NAME
 teashot on [MIN]            # start the manual session; MIN is 30, 60, 120, 240, 480 or 720
 teashot extend              # add 30 minutes
 teashot off                 # stop the manual session
@@ -144,6 +146,10 @@ Add these hooks to `~/.codex/hooks.json`. Codex has no `PreToolUse` event, so `P
 
 Unverified: these hooks assume that the Codex hook input has a `session_id` field. If it does not, `jq` prints `null` and every session shares the id `codex-null`: the Mac then sleeps as soon as the first session stops.
 
+## Rex
+
+[TeaShot for Rex](../integration/rex/README.md) keeps the Mac awake while any program in a Rex pane reports `working`, with no hook to write. Install it once with `teashot integration install rex`.
+
 ## Troubleshooting
 
 - **`teashot: command not found` in a hook.** Hook shells may not have Homebrew's bin directory on their `PATH`. Use the full path to `teashot` and `jq`, such as `/opt/homebrew/bin/teashot`. **Settings > Automation** shows the path of the wrapper inside the app.
@@ -153,5 +159,5 @@ Unverified: these hooks assume that the Codex hook input has a `session_id` fiel
 
 ## Limits
 
-- **Sandboxes.** An agent inside a sandbox that cannot open URLs on the host, such as a Docker sandbox, cannot reach TeaShot. Run the hooks on the host: Claude Code hooks already run outside its own sandbox.
+- **Sandboxes.** An agent inside a sandbox that cannot open URLs on the host, such as a Docker sandbox, cannot reach TeaShot. Run the hooks on the host: Claude Code hooks already run outside its own sandbox. In [Rex](https://www.superlogical.com/rex), [TeaShot for Rex](../integration/rex/README.md) follows the state that each pane reports, from inside a sandbox too.
 - **The lid.** Closing the lid still puts the Mac to sleep, unless it is on AC power with an external display connected.

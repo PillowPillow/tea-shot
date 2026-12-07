@@ -3,7 +3,7 @@
 # Ships as TeaShot.app/Contents/Resources/teashot (the Homebrew cask links it into the PATH).
 # Only on launches TeaShot: the other commands do nothing when it is not running.
 usage() {
-  echo "usage: teashot hold|release ID [TTL] | run -- COMMAND... | on [MIN] | extend | off" >&2
+  echo "usage: teashot hold|release ID [TTL] | run -- COMMAND... | integration list|install|uninstall|status [NAME] | on [MIN] | extend | off" >&2
   exit 2
 }
 # ID: 1 to 64 of a-z, 0-9, dot, underscore, dash (letters spelled out so no locale widens the range).
@@ -46,7 +46,31 @@ run() {
   finish
   exit "$status"
 }
+# integration: runs Resources/teashot-integration-NAME install|uninstall|status (see integration/README.md).
+integration() {
+  self=$0
+  while [ -L "$self" ]; do
+    link=$(readlink "$self")
+    case "$link" in /*) self=$link ;; *) self=$(dirname -- "$self")/$link ;; esac
+  done
+  dir=$(cd -- "$(dirname -- "$self")" && pwd)
+  case "$1" in
+    list)
+      for tool in "$dir"/teashot-integration-*; do
+        [ -f "$tool" ] || continue
+        printf '%s\t%s\n' "${tool##*/teashot-integration-}" "$(TEASHOT="$dir/teashot" sh "$tool" status 2>/dev/null)"
+      done ;;
+    install | uninstall | status)
+      case "$2" in '' | *[!abcdefghijklmnopqrstuvwxyz0123456789-]*) usage ;; esac
+      tool="$dir/teashot-integration-$2"
+      [ -f "$tool" ] || { echo "teashot: no integration named $2 (teashot integration list)" >&2; exit 2; }
+      TEASHOT="$dir/teashot" exec sh "$tool" "$1" ;;
+    *) usage ;;
+  esac
+}
 case "$1" in
+  integration) shift
+           integration "$@" ;;
   hold)    valid_id "$2" && valid_ttl "${3:-900}" || usage
            running || exit 0
            open -g "teashot://hold?id=$2&ttl=${3:-900}" ;;

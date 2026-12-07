@@ -122,6 +122,8 @@ The app ships a small wrapper, `teashot`, which Homebrew adds to your `PATH`. Wi
 teashot hold ID [TTL]       # TTL in seconds, 900 by default
 teashot release ID
 teashot run -- COMMAND...   # hold a lease while COMMAND runs
+teashot integration list    # integrations with other tools, such as rex, and their state
+teashot integration install|uninstall NAME
 teashot on [MIN]            # start the manual session (MIN: 30, 60, 120, 240, 480 or 720)
 teashot extend              # add 30 minutes
 teashot off                 # stop the manual session
@@ -133,7 +135,7 @@ teashot off                 # stop the manual session
   <img src="docs/screenshots/automation.png" width="632" alt="The Automation tab of TeaShot Settings: the listening switch, three active holds and the Claude Code hooks snippet">
 </p>
 
-[docs/automation.md](docs/automation.md) describes the URLs, the leases, the `teashot` command and the hooks for Claude Code and Codex.
+[docs/automation.md](docs/automation.md) describes the URLs, the leases, the `teashot` command and the hooks for Claude Code and Codex. If you use [Rex](https://www.superlogical.com/rex), [TeaShot for Rex](integration/rex/README.md) keeps the Mac awake while any pane reports that it works, with no hook to write.
 
 ## Accessibility
 

@@ -1,0 +1,60 @@
+#!/bin/sh
+# TeaShot for Rex: loads teashot-rex.lua, shipped beside this file, from Rex's init.lua.
+# Contract: integration/README.md. Run through `teashot integration install|uninstall|status rex`.
+dir=$(cd -- "$(dirname -- "$0")" && pwd)
+script="$dir/teashot-rex.lua"
+init="${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua"
+marker="-- TeaShot for Rex (teashot integration uninstall rex removes these two lines)"
+lock="$HOME/Library/Caches/teashot-rex.pid"
+
+installed() { [ -f "$init" ] && grep -qF "/teashot-rex.lua]])" "$init"; }
+
+# Removes the lines an earlier install added, whatever the TeaShot path was then.
+remove_lines() {
+  [ -f "$init" ] || return 0
+  awk -v marker="$marker" '
+    $0 == marker { next }
+    $0 ~ /^-- TeaShot for Rex / { next }
+    $0 ~ /^pcall\(dofile, \[\[.*\/teashot-rex\.lua\]\]\)$/ { next }
+    { print }
+  ' "$init" > "$init.tmp" && mv "$init.tmp" "$init" \
+    || { rm -f "$init.tmp"; echo "teashot: could not update $init" >&2; exit 1; }
+}
+
+stop_bridge() {
+  pid=$(cat "$lock" 2>/dev/null) && ps -o command= -p "$pid" 2>/dev/null | grep -q teashot-rex && kill "$pid"
+  rm -f "$lock"
+}
+
+reload() {
+  rex --autostart=false config reload >/dev/null 2>&1 \
+    || echo "Rex is not running: it loads the change at its next start." >&2
+}
+
+case "$1" in
+  install)
+    [ -f "$script" ] || { echo "teashot: $script is missing" >&2; exit 1; }
+    remove_lines
+    stop_bridge
+    mkdir -p "$(dirname -- "$init")"
+    [ -s "$init" ] && [ -n "$(tail -c 1 "$init")" ] && echo >> "$init"
+    printf '%s\npcall(dofile, [[%s]])\n' "$marker" "$script" >> "$init"
+    reload
+    echo "TeaShot for Rex is installed. Rex starts it each time it loads its configuration." ;;
+  uninstall)
+    remove_lines
+    stop_bridge
+    reload
+    echo "TeaShot for Rex is removed." ;;
+  status)
+    if ! installed; then
+      echo "not installed"
+    elif pid=$(cat "$lock" 2>/dev/null) && ps -o command= -p "$pid" 2>/dev/null | grep -q teashot-rex; then
+      echo "installed, running"
+    else
+      echo "installed, not running"
+    fi ;;
+  *)
+    echo "usage: teashot-integration-rex install|uninstall|status" >&2
+    exit 2 ;;
+esac

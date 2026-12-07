@@ -5,6 +5,7 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
     case claudeCode
     case codex
     case shell
+    case rex
     case otherApp
 
     var id: Self { self }
@@ -14,6 +15,7 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
         case .claudeCode: "Claude Code"
         case .codex: "Codex"
         case .shell: localization("Shell")
+        case .rex: "Rex"
         case .otherApp: localization("Other app")
         }
     }
@@ -31,6 +33,10 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
         case .shell:
             localization(
                 "Wrap a long command: TeaShot renews the lease while it runs and releases it when it ends, even after Ctrl-C."
+            )
+        case .rex:
+            localization(
+                "Run this once. Rex then keeps the Mac awake while a pane reports that it works, agents in a sandbox included. teashot integration uninstall rex removes it."
             )
         case .otherApp:
             localization(
@@ -54,6 +60,8 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
                 teashot run -- make release
                 teashot run -- ./backup.sh --full
                 """
+        case .rex:
+            return "teashot integration install rex"
         case .otherApp:
             return """
                 teashot://hold?id=myapp-job42&ttl=600

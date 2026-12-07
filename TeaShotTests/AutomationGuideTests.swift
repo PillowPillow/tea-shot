@@ -33,6 +33,10 @@ struct AutomationGuideTests {
         #expect(AutomationGuide.shell.snippet.hasPrefix("teashot run -- "))
     }
 
+    @Test func rexSnippetInstallsTheBridge() {
+        #expect(AutomationGuide.rex.snippet == "teashot integration install rex")
+    }
+
     @Test func refusalSummaryNamesEveryAppUpToThree() {
         #expect(AutomationGuide.refusalSummary(["claude": 3, "teashot": 1]) == "claude (3), teashot (1)")
     }
