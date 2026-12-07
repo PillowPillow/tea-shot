@@ -20,7 +20,7 @@ valid_ttl() {
   esac
   [ "${#1}" -le 5 ] && [ "$1" -ge 10 ] && [ "$1" -le 43200 ]
 }
-running() { pgrep -xq TeaShot; }
+running() { pgrep -xqU "$(id -u)" TeaShot; }
 # run: holds a lease named after the command while it runs; the command's status is returned unchanged.
 run() {
   [ "$1" = "--" ] && shift
@@ -30,17 +30,30 @@ run() {
   renewer=
   if running; then
     open -g "teashot://hold?id=$id&ttl=120" 2>/dev/null
-    (while sleep 60; do open -g "teashot://hold?id=$id&ttl=120" 2>/dev/null; done) &
+    # kill -0 $$: the renewer ends with this shell even when it dies by a signal it cannot trap.
+    # The sleep runs in the background so TERM interrupts it at once; an open in flight finishes first.
+    (trap 'kill "$nap" 2>/dev/null; exit 0' TERM
+     while :; do
+       sleep 60 & nap=$!
+       wait "$nap"
+       kill -0 $$ 2>/dev/null || exit 0
+       running && open -g "teashot://hold?id=$id&ttl=120" 2>/dev/null
+     done) </dev/null >/dev/null 2>&1 &
     renewer=$!
   fi
   finish() {
     [ -n "$renewer" ] || return 0
     kill "$renewer" 2>/dev/null
-    open -g "teashot://release?id=$id" 2>/dev/null
+    # The release must land after any hold the renewer already sent.
+    wait "$renewer" 2>/dev/null
+    running && open -g "teashot://release?id=$id" 2>/dev/null
     renewer=
   }
-  trap 'finish; exit 130' INT
+  started=
+  # The INT trap runs once the command has returned, so $? is the command's own status.
+  trap 'status=$?; finish; [ -n "$started" ] && exit "$status"; exit 130' INT
   trap 'finish; exit 143' TERM
+  started=1
   "$@"
   status=$?
   finish
