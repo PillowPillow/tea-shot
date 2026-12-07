@@ -19,7 +19,7 @@ final class TimerReminder {
 
     init(notifications: Notifications = .shared) {
         self.notifications = notifications
-        notifications.onAction(Self.extendAction) { [weak self] _ in self?.onExtend?() }
+        notifications.onAction(Self.extendAction) { [weak self] in self?.onExtend?() }
     }
 
     nonisolated static func fireDate(end: Date, lead: Duration, now: Date = .now) -> Date? {

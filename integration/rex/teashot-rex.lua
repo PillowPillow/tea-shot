@@ -100,11 +100,12 @@ end
 
 -- Rebuilds every state from the panes that exist now: covers missed events and closed panes.
 local function scan()
-  local seen = {}
+  local seen, complete = {}, true
   local listed, list = pcall(rex.call, "session.list")
   if not listed then return end
   for _, session in ipairs(list.sessions or {}) do
     local ok, view = pcall(rex.call, "session.attach", { session_id = session.session_id })
+    if not ok then complete = false end
     view = ok and (view.view or view) or {}
     for _, window in ipairs(view.windows or {}) do
       for _, layer in ipairs(window.layers or {}) do
@@ -115,15 +116,16 @@ local function scan()
             if got then
               states[b.block_id] = {}
               for _, rec in ipairs(status.records or {}) do record(b.block_id, rec.id, rec) end
-              seen[b.block_id] = true
             end
+            seen[b.block_id] = true
           end
         end
       end
     end
   end
+  -- A failed call is not a closed pane: releasing then would let an idle Mac sleep under a working agent.
   for block in pairs(states) do
-    if not seen[block] then states[block] = nil end
+    if complete and not seen[block] then states[block] = nil end
   end
   for block in pairs(held) do
     if not states[block] then update(block, false) end
@@ -133,12 +135,14 @@ end
 
 rex.on("terminal.program_status_changed", function(ctx, ev)
   local block = ev.block_id or ctx.block_id
+  if not block then return end
   record(block, ev.id, ev.record or {})
   update(block, false)
 end)
 
 rex.on("terminal.program_status_removed", function(ctx, ev)
   local block = ev.block_id or ctx.block_id
+  if not block then return end
   for _, id in ipairs(ev.ids or {}) do
     if states[block] then states[block][id] = nil end
   end

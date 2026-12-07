@@ -53,7 +53,7 @@ final class SleepGuard {
     func use(_ newKinds: Set<PowerAssertionKind>) {
         guard isAwake else {
             kinds = newKinds
-            failure = nil
+            if !leaseHoldFailed { failure = nil }
             return
         }
         guard newKinds != kinds else {

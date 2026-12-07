@@ -271,6 +271,17 @@ struct SleepGuardTests {
         #expect(heldAssertionTypes().isEmpty)
     }
 
+    @Test func changingKindsAtRestKeepsAFailedLeaseHoldError() {
+        let sleepGuard = SleepGuard(makeAssertion: failing(.preventIdleSystemSleep))
+        defer { sleepGuard.holdForLeases(false) }
+        sleepGuard.holdForLeases(true)
+
+        sleepGuard.use([.preventIdleSystemSleep, .preventDiskIdle])
+
+        #expect(sleepGuard.failure != nil)
+        #expect(!sleepGuard.isHeldByLeases)
+    }
+
     @Test func droppingLeasesKeepsAFailedStartError() {
         let sleepGuard = SleepGuard(makeAssertion: failing(.preventIdleSystemSleep))
         sleepGuard.activate()
