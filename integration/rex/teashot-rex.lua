@@ -2,7 +2,9 @@
 --
 -- `teashot integration install rex` loads this file from init.lua; at each config load it starts itself as
 -- `rex do teashot-rex.lua --all`, detached, and a lock keeps one instance. Run by `rex do`, it is the bridge.
--- Arguments to `rex do`: teashot=PATH, blocked=hold|release (default release), log=PATH.
+-- Arguments to `rex do`: teashot=PATH, blocked=hold|release (default release), linger=SECONDS (default 0), log=PATH.
+-- blocked and linger also come from ~/.config/teashot/rex.conf, which `teashot integration config rex` writes;
+-- an argument wins over the file.
 
 local lockPath = (os.getenv("HOME") or "") .. "/Library/Caches/teashot-rex.pid"
 
@@ -19,14 +21,22 @@ if rex.every == nil then
   return
 end
 
-local logPath = rex.args.log
-local blockedHolds = rex.args.blocked == "hold"
-local ttl, scanEvery = 120, 30
-local terminal = "com.superlogical.terminal"
-
 local function sh(script, ...)
   return rex.exec({ "/bin/sh", "-c", script, "sh", ... }, { timeout = 10 })
 end
+
+local settings = {}
+local conf = sh('cat "${XDG_CONFIG_HOME:-$HOME/.config}/teashot/rex.conf" 2>/dev/null')
+for key, value in ((conf.ok and conf.stdout) or ""):gmatch("([%w_]+)=([^\n]*)") do settings[key] = value end
+for key, value in pairs(rex.args) do settings[key] = value end
+
+local logPath = settings.log
+local blockedHolds = settings.blocked == "hold"
+local ttl, scanEvery = 120, 30
+-- teashot refuses a TTL outside 10 to 43200 seconds.
+local linger = math.floor(tonumber(settings.linger) or 0)
+if linger > 0 then linger = math.min(math.max(linger, 10), 43200) end
+local terminal = "com.superlogical.terminal"
 
 local function log(line)
   if logPath then sh('printf "%s\\n" "$1" >> "$2"', os.date("%H:%M:%S ") .. line, logPath) end
@@ -50,7 +60,7 @@ local found = sh([[
     [ -n "$p" ] && [ -x "$p" ] && { printf %s "$p"; exit 0; }
   done
   exit 1
-]], rex.args.teashot or "", here)
+]], settings.teashot or "", here)
 if not found.ok then
   log("teashot not found")
   rex.stop(1)
@@ -85,14 +95,20 @@ local function record(block, id, rec)
 end
 
 -- Holds or releases the lease of one block; `renew` sends the hold again.
+-- With linger, a block that stops working keeps its lease `linger` seconds, unless it is blocked or closed.
 local function update(block, renew)
-  local wanted
+  local wanted, blocked
   for _, state in pairs(states[block] or {}) do
     if awake(state) then wanted = leaseID(block) end
+    if state == "blocked" then blocked = true end
   end
   local current = held[block]
   if current and current ~= wanted then
-    call("release", current)
+    if linger > 0 and not wanted and not blocked and states[block] then
+      call("hold", current, tostring(linger))
+    else
+      call("release", current)
+    end
     held[block] = nil
   end
   if wanted and (renew or not held[block]) then

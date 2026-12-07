@@ -6,6 +6,7 @@ script="$dir/teashot-rex.lua"
 init="${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua"
 marker="-- TeaShot for Rex (teashot integration uninstall rex removes these two lines)"
 lock="$HOME/Library/Caches/teashot-rex.pid"
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/teashot/rex.conf"
 
 installed() { [ -f "$init" ] && grep -qF "/teashot-rex.lua]])" "$init"; }
 
@@ -39,14 +40,54 @@ stop_bridge() {
   rm -f "$lock"
 }
 
+setting() { sed -n "s/^$1=//p" "$conf" 2>/dev/null | tail -n 1; }
+
+show_settings() {
+  linger=$(setting linger) blocked=$(setting blocked)
+  echo "linger=${linger:-0}"
+  echo "blocked=${blocked:-release}"
+}
+
+# set_settings KEY=VALUE...: checks every pair, then rewrites the file once.
+set_settings() {
+  linger=$(setting linger) blocked=$(setting blocked)
+  for pair in "$@"; do
+    case "$pair" in
+      linger=0) linger=0 ;;
+      linger=*)
+        value=${pair#linger=}
+        case "$value" in '' | *[!0123456789]*) value=x ;; esac
+        { [ "$value" != x ] && [ "${#value}" -le 5 ] && [ "$value" -ge 10 ] && [ "$value" -le 43200 ]; } || {
+          echo "teashot: linger takes 0 or 10 to 43200 seconds" >&2; exit 2; }
+        linger=$value ;;
+      blocked=hold | blocked=release) blocked=${pair#blocked=} ;;
+      *) echo "teashot: unknown setting $pair; rex takes linger=SECONDS and blocked=hold|release" >&2; exit 2 ;;
+    esac
+  done
+  # Only the values that differ from the defaults go in the file; with none, the file goes.
+  { mkdir -p "$(dirname -- "$conf")" \
+    && {
+      if [ "${linger:-0}" != 0 ]; then echo "linger=$linger"; fi
+      if [ "${blocked:-release}" != release ]; then echo "blocked=$blocked"; fi
+    } > "$conf.tmp"; } || { rm -f "$conf.tmp"; echo "teashot: could not write $conf" >&2; exit 1; }
+  if [ -s "$conf.tmp" ]; then
+    mv "$conf.tmp" "$conf" || { rm -f "$conf.tmp"; echo "teashot: could not write $conf" >&2; exit 1; }
+  else
+    rm -f "$conf.tmp" "$conf"
+  fi
+}
+
 reload() {
   rex --autostart=false config reload >/dev/null 2>&1 \
     || echo "Rex is not running: it loads the change at its next start." >&2
 }
 
-case "$1" in
+action=$1
+[ $# -gt 0 ] && shift
+case "$action" in
   install)
     [ -f "$script" ] || { echo "teashot: $script is missing" >&2; exit 1; }
+    [ $# -eq 0 ] || set_settings "$@"
     remove_lines
     stop_bridge
     { mkdir -p "$(dirname -- "$init")" \
@@ -58,6 +99,7 @@ case "$1" in
   uninstall)
     remove_lines
     stop_bridge
+    rm -f "$conf"
     reload
     echo "TeaShot for Rex is removed." ;;
   status)
@@ -68,7 +110,18 @@ case "$1" in
     else
       echo "installed, not running"
     fi ;;
+  config)
+    if [ $# -eq 0 ]; then
+      show_settings
+      exit 0
+    fi
+    set_settings "$@"
+    if installed; then
+      stop_bridge
+      reload
+    fi
+    show_settings ;;
   *)
-    echo "usage: teashot-integration-rex install|uninstall|status" >&2
+    echo "usage: teashot-integration-rex install [KEY=VALUE...]|uninstall|status|config [KEY=VALUE...]" >&2
     exit 2 ;;
 esac
