@@ -29,6 +29,8 @@ final class SettingsWindowController: NSWindowController {
     init(model: AppModel) {
         launchAtLogin = model.launchAtLogin
         let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
+        // SwiftUI sets the navigation title only after the first tab change, so the window would open "Untitled".
+        window.title = Tab.general.title(in: model.localization)
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.toolbarStyle = .unified
         window.setContentSize(NSSize(width: 720, height: 560))

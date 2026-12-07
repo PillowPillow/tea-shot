@@ -88,7 +88,7 @@ make install
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings.png" width="632" alt="The TeaShot Settings window: launch at login, default duration, menu bar, sleep options, end-of-timer reminder and language">
+  <img src="docs/screenshots/settings.png" width="766" alt="The General pane of TeaShot Settings: launch at login, default duration, menu bar, sleep options and end-of-timer reminder">
 </p>
 
 > To add a language, see [CONTRIBUTING.md](CONTRIBUTING.md#translations).
@@ -132,7 +132,7 @@ teashot off                 # stop the manual session
 **Settings > Automation** lists the active holds, names the apps refused while listening is off, and gives a ready-to-copy snippet for Claude Code, Codex, a shell command or another app.
 
 <p align="center">
-  <img src="docs/screenshots/automation.png" width="632" alt="The Automation tab of TeaShot Settings: the listening switch, three active holds and the Claude Code hooks snippet">
+  <img src="docs/screenshots/automation.png" width="766" alt="The Automation pane of TeaShot Settings: the listening switch, the token note, three active holds and the client picker">
 </p>
 
 [docs/automation.md](docs/automation.md) describes the URLs, the leases, the `teashot` command and the hooks for Claude Code and Codex. If you use [Rex](https://www.superlogical.com/rex), [TeaShot for Rex](integration/rex/README.md) keeps the Mac awake while any pane reports that it works, with no hook to write.
