@@ -5,9 +5,8 @@ import os
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let urlLog = Logger(subsystem: "io.github.pillowpillow.teashot", category: "url")
 
-    private let model = AppModel()
+    private let model = AppModel(urlToken: AppDelegate.loadToken())
     private var statusItem: StatusItemController?
-    private var isLaunched = false
 
     static func main() {
         let app = NSApplication.shared
@@ -17,27 +16,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         withExtendedLifetime(delegate) { app.run() }
     }
 
+    private static func loadToken() -> URLToken? {
+        guard let file = URLToken.defaultFile else {
+            urlLog.error("No home folder for the token file")
+            return nil
+        }
+        do {
+            return try URLToken.loadOrCreate(at: file)
+        } catch {
+            urlLog.error("Token file failed: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = StatusItemController(model: model)
-        isLaunched = true
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        // A browser that launches TeaShot may not be identifiable yet, so a launching URL does nothing.
-        guard isLaunched else {
-            Self.urlLog.notice("Ignored URLs that launched TeaShot")
-            return
-        }
-        let sender = URLSender.ofCurrentEvent()
-        if case .browser(let id, _) = sender {
-            Self.urlLog.notice("Refused URLs from browser \(id, privacy: .public)")
-        }
         for url in urls {
-            guard let command = URLCommand(url: url) else {
-                Self.urlLog.notice("Ignored URL: \(url.absoluteString, privacy: .public)")
-                continue
+            // The query carries the token, so only the command name is logged.
+            let command = url.host() ?? ""
+            switch model.open(url) {
+            case .ran: Self.urlLog.debug("Ran \(command, privacy: .public)")
+            case .refusedToken: Self.urlLog.notice("Refused \(command, privacy: .public): wrong or missing token")
+            case .unknownCommand: Self.urlLog.notice("Ignored an invalid \(command, privacy: .public) URL")
             }
-            model.apply(command, from: sender)
         }
     }
 

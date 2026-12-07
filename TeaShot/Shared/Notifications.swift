@@ -11,7 +11,6 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "TeaShot", category: "Notifications")
     private var categories: [String: UNNotificationCategory] = [:]
     private var handlers: [String: ([String: String]) -> Void] = [:]
-    private var openHandlers: [String: ([String: String]) -> Void] = [:]
     private var generations: [String: Int] = [:]
 
     override init() {
@@ -33,11 +32,6 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
 
     func onAction(_ action: String, perform handler: @escaping ([String: String]) -> Void) {
         handlers[action] = handler
-    }
-
-    /// Runs when the human clicks the body of a notification in `category`.
-    func onOpen(category: String, perform handler: @escaping ([String: String]) -> Void) {
-        openHandlers[category] = handler
     }
 
     func post(_ request: UNNotificationRequest) {
@@ -74,17 +68,10 @@ final class Notifications: NSObject, UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse
     ) async {
         let action = response.actionIdentifier
-        let category = response.notification.request.content.categoryIdentifier
         var info: [String: String] = [:]
         for case (let key as String, let value as String) in response.notification.request.content.userInfo {
             info[key] = value
         }
-        await MainActor.run {
-            if action == UNNotificationDefaultActionIdentifier {
-                openHandlers[category]?(info)
-            } else {
-                handlers[action]?(info)
-            }
-        }
+        await MainActor.run { handlers[action]?(info) }
     }
 }

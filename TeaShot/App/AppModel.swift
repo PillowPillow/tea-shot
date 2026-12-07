@@ -17,13 +17,10 @@ final class AppModel {
     private(set) var lastRequest: LeaseRequest?
     /// The last hold refused because `Leases.maxCount` leases were already live.
     private(set) var refusedAtCap: LeaseRequest?
-    /// Apps asked whether they may keep the Mac awake and not answered yet, by bundle id, with their name.
-    private(set) var pendingApprovals: [String: String] = [:]
-    /// Shows the Settings tab where a pending question can be answered.
-    @ObservationIgnored var onShowAutomation: (() -> Void)?
+    /// `nil` when TeaShot could not read or write its token file: every URL is then refused.
+    let urlToken: URLToken?
 
     @ObservationIgnored private let reminder: TimerReminder
-    @ObservationIgnored private let approvals: any ApprovalAsking
 
     init(
         settings: AppSettings = AppSettings(),
@@ -31,7 +28,7 @@ final class AppModel {
         leases: Leases = Leases(),
         launchAtLogin: LaunchAtLogin = LaunchAtLogin(),
         reminder: TimerReminder = TimerReminder(),
-        approvals: any ApprovalAsking = ApprovalQuestion(),
+        urlToken: URLToken? = nil,
         wakeNotifications: NotificationCenter = NSWorkspace.shared.notificationCenter
     ) {
         self.settings = settings
@@ -39,13 +36,11 @@ final class AppModel {
         self.leases = leases
         self.launchAtLogin = launchAtLogin
         self.reminder = reminder
-        self.approvals = approvals
+        self.urlToken = urlToken
         sleepGuard.use(settings.assertionKinds)
         leases.isListening = settings.listensForLeases
         sleepGuard.holdForLeases(leases.isHolding)
         reminder.onExtend = { [weak self] in self?.extend() }
-        approvals.onAnswer = { [weak self] id, name, allowed in self?.decide(app: id, name: name, allowed: allowed) }
-        approvals.onOpen = { [weak self] in self?.onShowAutomation?() }
         followSettings()
         // The expiry timer may run late across sleep; drop the leases that lapsed meanwhile.
         wakeNotifications.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) {
@@ -94,25 +89,21 @@ final class AppModel {
         reminder.cancel()
     }
 
-    func decide(app id: String, name: String, allowed: Bool) {
-        settings.appDecisions[id] = AppDecision(name: name, isAllowed: allowed)
-        pendingApprovals[id] = nil
-        approvals.withdraw(app: id)
+    /// Runs a `teashot://` URL that carries the token.
+    @discardableResult
+    func open(_ url: URL) -> URLOutcome {
+        guard let urlToken, urlToken.isCarried(by: url) else { return .refusedToken }
+        guard let command = URLCommand(url: url) else { return .unknownCommand }
+        apply(command)
+        return .ran
     }
 
-    func forget(app id: String) {
-        settings.appDecisions[id] = nil
-        pendingApprovals[id] = nil
-        approvals.withdraw(app: id)
-    }
-
-    /// Runs a `teashot://` command; browsers are always refused, and listening and approvals gate the rest.
-    func apply(_ command: URLCommand, from sender: URLSender = .commandLine) {
-        if case .browser = sender { return }
+    /// Runs a command whose token was checked; listening gates the commands that keep the Mac awake.
+    func apply(_ command: URLCommand) {
         switch command {
         case .hold(let id, let ttl):
             let app = Leases.app(of: id)
-            guard accepts(from: app, sender: sender) else { return }
+            guard accepts(from: app) else { return }
             let isNew = leases.expiries[id] == nil
             if leases.hold(id, for: ttl) {
                 if isNew { refusedAtCap = nil }
@@ -123,15 +114,14 @@ final class AppModel {
             lastRequest = LeaseRequest(app: Leases.app(of: id), date: .now)
             leases.release(id)
         case .start(let duration):
-            guard accepts(from: Self.commandLineApp, sender: sender) else { return }
+            guard accepts(from: Self.commandLineApp) else { return }
             let duration = duration ?? settings.defaultDuration ?? Self.unlimitedStartFallback
             guard !keepsRunningSession(over: duration) else { return }
             start(duration)
         case .extend:
-            guard accepts(from: Self.commandLineApp, sender: sender) else { return }
+            guard accepts(from: Self.commandLineApp) else { return }
             extend()
         case .stop:
-            guard isApproved(sender) == true else { return }
             stop()
         }
     }
@@ -148,32 +138,15 @@ final class AppModel {
         return endDate >= Date.now.addingTimeInterval(duration.timeInterval)
     }
 
-    private func accepts(from app: String, sender: URLSender) -> Bool {
+    private func accepts(from app: String) -> Bool {
         guard settings.listensForLeases else {
             if refusals[app] != nil || refusals.count < Leases.maxCount { refusals[app, default: 0] += 1 }
             return false
         }
         // `followLeaseSettings` passes the switch on to the leases only on a later turn.
         if !leases.isListening { leases.isListening = true }
-        guard let approved = isApproved(sender) else {
-            if case .app(let id, let name) = sender, pendingApprovals[id] == nil {
-                pendingApprovals[id] = name
-                approvals.ask(app: id, name: name, in: localization)
-            }
-            return false
-        }
-        guard approved else { return false }
         lastRequest = LeaseRequest(app: app, date: .now)
         return true
-    }
-
-    /// `nil` for an app the human has not decided on yet.
-    private func isApproved(_ sender: URLSender) -> Bool? {
-        switch sender {
-        case .commandLine: true
-        case .browser: false
-        case .app(let id, _): settings.appDecisions[id]?.isAllowed
-        }
     }
 
     private func followSettings() {
@@ -242,6 +215,12 @@ final class AppModel {
             }
         }
     }
+}
+
+nonisolated enum URLOutcome: Equatable, Sendable {
+    case ran
+    case refusedToken
+    case unknownCommand
 }
 
 nonisolated struct LeaseRequest: Equatable {

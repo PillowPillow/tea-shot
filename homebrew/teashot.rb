@@ -24,5 +24,8 @@ cask "teashot" do
 
   uninstall quit: "io.github.pillowpillow.teashot"
 
-  zap trash: "~/Library/Containers/io.github.pillowpillow.teashot"
+  zap trash: [
+    "~/Library/Application Support/TeaShot",
+    "~/Library/Containers/io.github.pillowpillow.teashot",
+  ]
 end

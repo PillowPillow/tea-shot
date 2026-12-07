@@ -9,22 +9,22 @@ Automatic listening is **off by default**. Turn it on in **Settings > Automation
 While listening is off:
 
 - TeaShot refuses `hold`, `start` and `extend`.
-- `release` and `stop` still work, so a client can let the Mac sleep. [Senders](#senders) lists the exceptions.
+- `release` and `stop` still work, so a client can let the Mac sleep. Like every request, they need the [token](#token).
 - The Automation tab counts the refused requests per app, for example "Refused while listening is off: claude (3), teashot (1)". The count resets when you turn listening on.
 
 Turning listening off drops every active hold at once.
 
-## Senders
+## Token
 
-TeaShot checks which app sent each URL.
+Any web page or link can open a `teashot://` URL, so TeaShot accepts a URL only if it carries the token.
 
-- **The command line.** The `teashot` command, `open`, `osascript` and scripts cannot be identified: the process that sent the URL has already exited. TeaShot accepts them as above; turning listening on is their consent.
-- **Browsers.** Every app that can open web pages is refused, for every command, `release` and `stop` included. A web page cannot keep the Mac awake or stop a session.
-- **Other apps**, such as Slack, Mail or an Electron app, need your approval once. The first request from an app is refused, and a notification asks "Allow Slack to keep your Mac awake?" with **Allow** and **Don't Allow**. TeaShot asks only while listening is on, and asks once per app until you answer. The app renews its request soon, so the next one goes through once you allow it.
-  - An allowed app works like the command line.
-  - A refused app cannot `hold`, `start`, `extend` or `stop`. It can always `release`.
+- At its first launch, TeaShot writes a random token to `~/Library/Application Support/TeaShot/token`. Only your user can read the file.
+- Each URL adds the token as the `token` item, for example `teashot://release?id=ID&token=TOKEN`. TeaShot refuses a URL without the right token, for every command, `release` and `stop` included.
+- The `teashot` command reads the file and adds the token for you. The hooks, `teashot run` and [TeaShot for Rex](../integration/rex/README.md) go through it, so they need no change.
+- An app that opens the URLs itself reads the file before each request. An app in the App Sandbox cannot read the file: run `teashot` from it instead, if it can run commands.
+- To change the token, delete the file and restart TeaShot. The `teashot` command reads the file at each call, so it picks up the new token at once.
 
-The **Apps** list in **Settings > Automation** shows each app with an answer or a question pending, and lets you allow it, refuse it, or forget it. Forgetting an app makes TeaShot ask again. If notifications are off for TeaShot, no question appears: answer in this list instead.
+The token keeps web pages and links out. It does not keep out a program that runs as your user: such a program can read the file, and it could already run `caffeinate`.
 
 ## Leases
 
@@ -44,7 +44,7 @@ The **Active holds** list in **Settings > Automation** shows each lease, its app
 
 ## Transport
 
-Every request is a `teashot://` URL. TeaShot has no network listener.
+Every request is a `teashot://` URL. TeaShot has no network listener. Each URL also carries `token=TOKEN`, the content of `~/Library/Application Support/TeaShot/token`; the table leaves it out.
 
 | URL | Effect |
 | --- | --- |
@@ -57,19 +57,24 @@ Every request is a `teashot://` URL. TeaShot has no network listener.
 
 A request from another app never starts a session without a limit, and never ends a running session sooner: if the manual session has no limit or ends later, `start` leaves it unchanged. To shorten it, send `stop`, then `start`.
 
-Open the URLs in the background, so TeaShot does not take focus. Opening a `teashot://` URL launches TeaShot if it is not running, but that first URL does nothing: send it again once TeaShot runs. `teashot on` is the only CLI command that launches TeaShot, so run it twice in that case.
+Open the URLs in the background, so TeaShot does not take focus. Opening a `teashot://` URL launches TeaShot if it is not running, and TeaShot then runs the URL.
 
 ```sh
-open -g "teashot://hold?id=myapp-job42&ttl=600"
+token=$(cat "$HOME/Library/Application Support/TeaShot/token")
+open -g "teashot://hold?id=myapp-job42&ttl=600&token=$token"
 ```
 
-From Swift:
+From Swift, in an app outside the App Sandbox:
 
 ```swift
+let tokenFile = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    .appending(path: "TeaShot/token")
+let token = try String(contentsOf: tokenFile, encoding: .utf8)
+    .trimmingCharacters(in: .whitespacesAndNewlines)
 let configuration = NSWorkspace.OpenConfiguration()
 configuration.activates = false
 NSWorkspace.shared.open(
-    URL(string: "teashot://hold?id=myapp-job42&ttl=600")!,
+    URL(string: "teashot://hold?id=myapp-job42&ttl=600&token=\(token)")!,
     configuration: configuration)
 ```
 
@@ -90,6 +95,7 @@ teashot off                 # stop the manual session
 
 - `hold`, `release`, `run`, `extend` and `off` do nothing when TeaShot is not running, so a TeaShot you quit is never relaunched.
 - Only `on` launches TeaShot. On a fresh install, listening is off, so the launched TeaShot refuses the start. Turn listening on first.
+- Each command adds the token from `~/Library/Application Support/TeaShot/token`. If the file is missing or holds no valid token, the command prints a message on stderr and exits with status 1. Launch TeaShot once to create the file. `teashot run` then runs the command without a lease.
 - A wrong command, `ID`, `TTL` or `MIN` prints the usage on stderr and exits with status 2, without contacting TeaShot.
 
 ### Wrap a long command
@@ -168,7 +174,8 @@ Unverified: these hooks assume that the Codex hook input has a `session_id` fiel
 ## Troubleshooting
 
 - **`teashot: command not found` in a hook.** Hook shells may not have Homebrew's bin directory on their `PATH`. Use the full path to `teashot` and `jq`, such as `/opt/homebrew/bin/teashot`. **Settings > Automation** shows the path of the wrapper inside the app.
-- **Nothing happens.** Check that listening is on. While it is off, the Automation tab names the apps whose requests it refused. If the client is an app, check that the **Apps** list allows it.
+- **Nothing happens.** Check that listening is on. While it is off, the Automation tab names the apps whose requests it refused. Check that the client sends the token from `~/Library/Application Support/TeaShot/token`: TeaShot ignores a URL without it, and logs `Refused … wrong or missing token`. To read that log, run `/usr/bin/log show --last 5m --predicate 'subsystem == "io.github.pillowpillow.teashot"'`.
+- **`teashot: no valid token`.** TeaShot creates the token at its first launch. Launch TeaShot once, then try again.
 - **"These holds do not keep the Mac awake".** macOS refused the power assertion. The menu shows the error. The next renewal tries again.
 - **To see what TeaShot holds**, run `pmset -g assertions | grep -A1 TeaShot`.
 

@@ -183,138 +183,6 @@
         }
       }
     },
-    "Allow" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consenti"
-          }
-        }
-      }
-    },
-    "Allow %@ to keep your Mac awake?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Permitir que %@ mantenga tu Mac despierto?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser %@ à garder votre Mac éveillé ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consentire a %@ di tenere sveglio il Mac?"
-          }
-        }
-      }
-    },
-    "Allowed" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitida"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autorisée"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consentita"
-          }
-        }
-      }
-    },
-    "An app asks once before it can keep the Mac awake. Browsers are always refused." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una app pide permiso una vez antes de poder mantener el Mac despierto. Los navegadores siempre se rechazan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une app demande une fois avant de pouvoir garder le Mac éveillé. Les navigateurs sont toujours refusés."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un'app chiede una volta prima di poter tenere sveglio il Mac. I browser vengono sempre rifiutati."
-          }
-        }
-      }
-    },
-    "Apps" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apps"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App"
-          }
-        }
-      }
-    },
-    "Asking" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pendiente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En attente"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In attesa"
-          }
-        }
-      }
-    },
     "Automatic Listening" : {
       "localizations" : {
         "es" : {
@@ -635,46 +503,24 @@
         }
       }
     },
-    "Decision for %@" : {
+    "Each request carries the token stored in ~/Library/Application Support/TeaShot/token, so a web page cannot send one. To change the token, delete the file and restart TeaShot." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decisión para %@"
+            "value" : "Cada solicitud lleva el token guardado en ~/Library/Application Support/TeaShot/token, así que una página web no puede enviar ninguna. Para cambiar el token, borra el archivo y reinicia TeaShot."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Décision pour %@"
+            "value" : "Chaque demande porte le jeton enregistré dans ~/Library/Application Support/TeaShot/token : une page web ne peut donc pas en envoyer. Pour changer le jeton, supprimez le fichier et relancez TeaShot."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Decisione per %@"
-          }
-        }
-      }
-    },
-    "Don't Allow" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No permitir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne pas autoriser"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non consentire"
+            "value" : "Ogni richiesta porta il token salvato in ~/Library/Application Support/TeaShot/token, quindi una pagina web non può inviarne. Per cambiare il token, elimina il file e riavvia TeaShot."
           }
         }
       }
@@ -697,28 +543,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estendi di 30 min"
-          }
-        }
-      }
-    },
-    "Forget" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Olvidar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oublier"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dimentica"
           }
         }
       }
@@ -1097,28 +921,6 @@
         }
       }
     },
-    "No app has asked yet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ninguna app lo ha pedido aún"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune app n'a encore demandé"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessuna app ha ancora chiesto"
-          }
-        }
-      }
-    },
     "No app keeps the Mac awake" : {
       "localizations" : {
         "es" : {
@@ -1185,28 +987,6 @@
         }
       }
     },
-    "Not allowed" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No permitida"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refusée"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non consentita"
-          }
-        }
-      }
-    },
     "Notify before the end" : {
       "localizations" : {
         "es" : {
@@ -1251,24 +1031,24 @@
         }
       }
     },
-    "Open these URLs in the background. The id names your app before its first dash. Renew the lease before its ttl runs out." : {
+    "Open these URLs in the background, with the token from ~/Library/Application Support/TeaShot/token. The id names your app before its first dash. Renew the lease before its ttl runs out. An app in the App Sandbox cannot read the token." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre estas URL en segundo plano. El id nombra tu app antes de su primer guion. Renueva la reserva antes de que se agote su ttl."
+            "value" : "Abre estas URL en segundo plano, con el token de ~/Library/Application Support/TeaShot/token. El id nombra tu app antes de su primer guion. Renueva la reserva antes de que se agote su ttl. Una app en el App Sandbox no puede leer el token."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrez ces URL en arrière-plan. L'id nomme votre app avant son premier tiret. Renouvelez le bail avant la fin de son ttl."
+            "value" : "Ouvrez ces URL en arrière-plan, avec le jeton de ~/Library/Application Support/TeaShot/token. L'id nomme votre app avant son premier tiret. Renouvelez le bail avant la fin de son ttl. Une app dans l'App Sandbox ne peut pas lire le jeton."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri questi URL in background. L'id indica la tua app prima del primo trattino. Rinnova il lease prima che scada il suo ttl."
+            "value" : "Apri questi URL in background, con il token di ~/Library/Application Support/TeaShot/token. L'id indica la tua app prima del primo trattino. Rinnova il lease prima che scada il suo ttl. Un'app nell'App Sandbox non può leggere il token."
           }
         }
       }
@@ -1555,6 +1335,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lingua di sistema"
+          }
+        }
+      }
+    },
+    "TeaShot cannot read or write ~/Library/Application Support/TeaShot/token, so it refuses every request." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TeaShot no puede leer ni escribir ~/Library/Application Support/TeaShot/token, así que rechaza todas las solicitudes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TeaShot ne peut ni lire ni écrire ~/Library/Application Support/TeaShot/token : il refuse donc toutes les demandes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TeaShot non può leggere né scrivere ~/Library/Application Support/TeaShot/token, quindi rifiuta ogni richiesta."
           }
         }
       }

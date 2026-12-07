@@ -286,22 +286,4 @@ struct AppSettingsTests {
         #expect(second.language == .italian)
         #expect(second.listensForLeases)
     }
-
-    @Test func appDecisionsPersistAcrossInstances() {
-        let first = AppSettings(defaults: defaults)
-        first.appDecisions["com.tinyspeck.slackmacgap"] = AppDecision(name: "Slack", isAllowed: true)
-        first.appDecisions["com.apple.mail"] = AppDecision(name: "Mail", isAllowed: false)
-
-        let second = AppSettings(defaults: defaults)
-
-        #expect(
-            second.appDecisions == [
-                "com.tinyspeck.slackmacgap": AppDecision(name: "Slack", isAllowed: true),
-                "com.apple.mail": AppDecision(name: "Mail", isAllowed: false),
-            ])
-    }
-
-    @Test func noAppDecisionByDefault() {
-        #expect(AppSettings(defaults: defaults).appDecisions.isEmpty)
-    }
 }

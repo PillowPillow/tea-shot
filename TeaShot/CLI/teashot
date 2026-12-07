@@ -21,6 +21,18 @@ valid_ttl() {
   [ "${#1}" -le 5 ] && [ "$1" -ge 10 ] && [ "$1" -le 43200 ]
 }
 running() { pgrep -xqU "$(id -u)" TeaShot; }
+# TeaShot writes this file at its first launch; its entitlements grant this folder alone.
+token_file="$HOME/Library/Application Support/TeaShot/token"
+load_token() {
+  token=$(cat "$token_file" 2>/dev/null)
+  case "$token" in
+    '' | *[!0123456789abcdef]*)
+      echo "teashot: no valid token in $token_file; launch TeaShot once to create it" >&2
+      return 1 ;;
+  esac
+}
+# send COMMAND [QUERY]: opens teashot://COMMAND with the token, in the background.
+send() { open -g "teashot://$1?${2:+$2&}token=$token"; }
 # run: holds a lease named after the command while it runs; the command's status is returned unchanged.
 run() {
   [ "$1" = "--" ] && shift
@@ -28,8 +40,8 @@ run() {
   name=$(basename -- "$1" | tr ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz | tr -cd abcdefghijklmnopqrstuvwxyz0123456789._)
   id="$(printf %.50s "${name:-run}")-$$"
   renewer=
-  if running; then
-    open -g "teashot://hold?id=$id&ttl=120" 2>/dev/null
+  if running && load_token; then
+    send hold "id=$id&ttl=120" 2>/dev/null
     # kill -0 $$: the renewer ends with this shell even when it dies by a signal it cannot trap.
     # The sleep runs in the background so TERM interrupts it at once; an open in flight finishes first.
     (trap 'kill "$nap" 2>/dev/null; exit 0' TERM
@@ -37,7 +49,7 @@ run() {
        sleep 60 & nap=$!
        wait "$nap"
        kill -0 $$ 2>/dev/null || exit 0
-       running && open -g "teashot://hold?id=$id&ttl=120" 2>/dev/null
+       running && send hold "id=$id&ttl=120" 2>/dev/null
      done) </dev/null >/dev/null 2>&1 &
     renewer=$!
   fi
@@ -46,7 +58,7 @@ run() {
     kill "$renewer" 2>/dev/null
     # The release must land after any hold the renewer already sent.
     wait "$renewer" 2>/dev/null
-    running && open -g "teashot://release?id=$id" 2>/dev/null
+    running && send release "id=$id" 2>/dev/null
     renewer=
   }
   started=
@@ -86,17 +98,22 @@ case "$1" in
            integration "$@" ;;
   hold)    valid_id "$2" && valid_ttl "${3:-900}" || usage
            running || exit 0
-           open -g "teashot://hold?id=$2&ttl=${3:-900}" ;;
+           load_token || exit 1
+           send hold "id=$2&ttl=${3:-900}" ;;
   release) valid_id "$2" || usage
            running || exit 0
-           open -g "teashot://release?id=$2" ;;
+           load_token || exit 1
+           send release "id=$2" ;;
   run)     shift
            run "$@" ;;
   on)      case "${2-30}" in 30 | 60 | 120 | 240 | 480 | 720) ;; *) usage ;; esac
-           open -g "teashot://start${2:+?minutes=$2}" ;;
+           load_token || exit 1
+           send start "${2:+minutes=$2}" ;;
   extend)  running || exit 0
-           open -g "teashot://extend" ;;
+           load_token || exit 1
+           send extend ;;
   off)     running || exit 0
-           open -g "teashot://stop" ;;
+           load_token || exit 1
+           send stop ;;
   *)       usage ;;
 esac

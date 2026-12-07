@@ -114,7 +114,7 @@ pmset -g assertions | grep -A1 TeaShot
 
 TeaShot can keep the Mac awake on behalf of scripts, AI agents and other apps, for exactly as long as they work. **Automatic listening** is off by default: turn it on in **Settings > Automation** or from the menu (<kbd>⌘L</kbd>). No command can turn it on. While it is off, `hold`, `start` and `extend` are refused. `release` and `stop` always work.
 
-Each request is a lease: an id and a time to live, from 10 seconds to 12 hours. The client renews the lease while it works. The lease ends by itself if the client stops or crashes, so a crashed script never keeps the Mac awake. Requests are `teashot://` URLs; TeaShot opens no network port.
+Each request is a lease: an id and a time to live, from 10 seconds to 12 hours. The client renews the lease while it works. The lease ends by itself if the client stops or crashes, so a crashed script never keeps the Mac awake. Requests are `teashot://` URLs; TeaShot opens no network port. Each URL carries a token that TeaShot writes to `~/Library/Application Support/TeaShot/token`, so a web page cannot send one.
 
 The app ships a small wrapper, `teashot`, which Homebrew adds to your `PATH`. Without Homebrew, run it from `/Applications/TeaShot.app/Contents/Resources/teashot`.
 
@@ -145,7 +145,7 @@ teashot off                 # stop the manual session
 
 ## Privacy
 
-TeaShot has no network access and no analytics. It runs in the App Sandbox without the network entitlement, with the Hardened Runtime enabled.
+TeaShot has no network access and no analytics. It runs in the App Sandbox without the network entitlement, with the Hardened Runtime enabled. Outside its container, it reads and writes only `~/Library/Application Support/TeaShot/`, which holds the automation token.
 
 ## Limits
 
@@ -173,7 +173,7 @@ TeaShot is a native Swift 6 app (AppKit and SwiftUI), built as a universal binar
 
 | Folder | Contents |
 | --- | --- |
-| `App/` | `AppDelegate` (entry point), `AppModel`, which coordinates the features, and `URLCommand` (`teashot://` parsing) |
+| `App/` | `AppDelegate` (entry point), `AppModel`, which coordinates the features, `URLCommand` (`teashot://` parsing) and `URLToken` (the token every URL carries) |
 | `CLI/` | `teashot`, the shell wrapper around the URL commands |
 | `SleepGuard/` | `PowerAssertion` (IOKit wrapper), `SleepGuard` (assertions and timer) and `Leases` (holds taken by other apps) |
 | `MenuBar/` | `StatusItemController` (AppKit menu bar item and menu), `CupGlyph`, `StatusText` |

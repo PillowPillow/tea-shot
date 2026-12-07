@@ -37,6 +37,13 @@ struct AutomationGuideTests {
         #expect(AutomationGuide.rex.snippet == "teashot integration install rex")
     }
 
+    @Test func otherAppSnippetSendsTheTokenWithEveryURL() {
+        let urls = AutomationGuide.otherApp.snippet.split(separator: "teashot://").dropFirst()
+
+        #expect(urls.count == 3)
+        #expect(urls.allSatisfy { $0.prefix(while: { $0 != "\"" }).contains("&token=") })
+    }
+
     @Test func refusalSummaryNamesEveryAppUpToThree() {
         #expect(AutomationGuide.refusalSummary(["claude": 3, "teashot": 1]) == "claude (3), teashot (1)")
     }

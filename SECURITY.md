@@ -12,12 +12,17 @@ You can expect a first answer within a week. Once a fix is released, the advisor
 
 ## Who can send commands
 
-Other apps control TeaShot through `teashot://` URLs. TeaShot checks the sender of each URL:
+Other apps control TeaShot through `teashot://` URLs. Any web page or link can open such a URL, so each URL must carry a token:
 
-- Browsers are always refused, so a web page cannot keep the Mac awake or stop a session.
-- Any other app needs the human's approval once, given in a notification or in **Settings > Automation**. A refused app can still release leases, which only lets the Mac sleep.
-- The `teashot` command and scripts cannot be identified, because the process that sent the URL has already exited. They are accepted while automatic listening is on: turning listening on is their consent. Listening is off by default.
-- A URL that launches TeaShot does nothing, because its sender may not be identifiable during the launch.
+- At its first launch, TeaShot writes a random token of 256 bits to `~/Library/Application Support/TeaShot/token`. The file has mode `0600` and its folder `0700`.
+- TeaShot refuses every URL that does not carry this token, for every command, `release` and `stop` included. A web page cannot read the file, so it cannot keep the Mac awake, stop a session or drop a lease.
+- The `teashot` command reads the token from the file and adds it to each URL.
+- Any process that runs as the same user can read the token. The token does not protect against such a process: it could already run `caffeinate` itself.
+- `hold`, `start` and `extend` also need automatic listening, which is off by default.
+- TeaShot never writes the token to its log.
+- To change the token, delete the file and restart TeaShot.
+
+The App Sandbox lets TeaShot read and write `~/Library/Application Support/TeaShot/` and nothing else outside its container.
 
 ## Scope
 

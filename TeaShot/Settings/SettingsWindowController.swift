@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The Settings window: a sidebar of panes, each a scrolling form.
 final class SettingsWindowController: NSWindowController {
-    enum Tab: Int, CaseIterable, Identifiable {
+    enum Tab: CaseIterable, Identifiable {
         case general, automation, about
 
         var id: Self { self }
@@ -25,11 +25,10 @@ final class SettingsWindowController: NSWindowController {
     }
 
     private let launchAtLogin: LaunchAtLogin
-    private let navigation = SettingsNavigation()
 
     init(model: AppModel) {
         launchAtLogin = model.launchAtLogin
-        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model, navigation: navigation)))
+        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.toolbarStyle = .unified
         window.setContentSize(NSSize(width: 720, height: 560))
@@ -43,8 +42,7 @@ final class SettingsWindowController: NSWindowController {
         fatalError("init(coder:) is not supported")
     }
 
-    func present(_ tab: Tab? = nil) {
-        if let tab { navigation.tab = tab }
+    func present() {
         launchAtLogin.refresh()
         NSApp.activate()
         showWindow(nil)
@@ -52,19 +50,14 @@ final class SettingsWindowController: NSWindowController {
     }
 }
 
-@Observable
-final class SettingsNavigation {
-    var tab = SettingsWindowController.Tab.general
-}
-
 private struct SettingsView: View {
     let model: AppModel
-    @Bindable var navigation: SettingsNavigation
+    @State private var tab = SettingsWindowController.Tab.general
 
     var body: some View {
         let localization = model.localization
         NavigationSplitView {
-            List(SettingsWindowController.Tab.allCases, selection: Binding($navigation.tab)) { tab in
+            List(SettingsWindowController.Tab.allCases, selection: Binding($tab)) { tab in
                 VStack(spacing: 4) {
                     Image(systemName: tab.symbol)
                         .font(.system(size: 24))
@@ -79,13 +72,13 @@ private struct SettingsView: View {
             .toolbar(removing: .sidebarToggle)
         } detail: {
             Group {
-                switch navigation.tab {
+                switch tab {
                 case .general: GeneralSettings(settings: model.settings, launchAtLogin: model.launchAtLogin)
                 case .automation: AutomationSettings(model: model)
                 case .about: AboutView(settings: model.settings)
                 }
             }
-            .navigationTitle(navigation.tab.title(in: localization))
+            .navigationTitle(tab.title(in: localization))
         }
         .environment(\.locale, localization.locale)
     }

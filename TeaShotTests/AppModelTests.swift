@@ -282,211 +282,86 @@ struct AppModelTests {
         #expect(model.refusedAtCap?.app == "late")
     }
 
-    private static let slackID = "com.tinyspeck.slackmacgap"
-    private static let slack = URLSender.app(id: slackID, name: "Slack")
-    private static let safari = URLSender.browser(id: "com.apple.Safari", name: "Safari")
+    private static let token = URLToken(value: String(repeating: "ab", count: 32))!
 
-    private func makeModel(approvals: ApprovalRecorder) -> AppModel {
-        AppModel(settings: listeningSettings(), approvals: approvals)
+    private func makeModel(token: URLToken?) -> AppModel {
+        AppModel(settings: listeningSettings(), urlToken: token)
     }
 
-    @Test func browserIsRefusedEveryCommand() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
-        defer {
-            model.stop()
-            model.apply(.release(id: "web-x"))
-            model.apply(.release(id: "cli-x"))
-        }
-
-        model.apply(.hold(id: "web-x", ttl: .seconds(60)), from: Self.safari)
-        model.apply(.start(nil), from: Self.safari)
-        #expect(model.leases.expiries.isEmpty)
-        #expect(!model.sleepGuard.isActive)
-
-        model.apply(.hold(id: "cli-x", ttl: .seconds(60)))
-        model.start(.seconds(1_800))
-        model.apply(.extend, from: Self.safari)
-        model.apply(.release(id: "cli-x"), from: Self.safari)
-        model.apply(.stop, from: Self.safari)
-
-        #expect(model.leases.expiries["cli-x"] != nil)
-        #expect(model.sleepGuard.duration == .seconds(1_800))
-        #expect(model.sleepGuard.isActive)
-        #expect(approvals.asked.isEmpty)
+    private func url(_ text: String, token: String? = token.value) -> URL {
+        URL(string: token.map { "\(text)\(text.contains("?") ? "&" : "?")token=\($0)" } ?? text)!
     }
 
-    @Test func commandLineIsAcceptedWithoutQuestion() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
+    @Test func urlWithTheTokenRuns() {
+        let model = makeModel(token: Self.token)
         defer { model.apply(.release(id: "cli-x")) }
 
-        model.apply(.hold(id: "cli-x", ttl: .seconds(60)), from: .commandLine)
+        let outcome = model.open(url("teashot://hold?id=cli-x&ttl=60"))
+
+        #expect(outcome == .ran)
+        #expect(model.leases.expiries["cli-x"] != nil)
+    }
+
+    @Test func urlWithoutTheTokenIsRefused() {
+        let model = makeModel(token: Self.token)
+
+        let outcome = model.open(url("teashot://hold?id=web-x&ttl=60", token: nil))
+
+        #expect(outcome == .refusedToken)
+        #expect(model.leases.expiries.isEmpty)
+        #expect(model.lastRequest == nil)
+    }
+
+    @Test func urlWithAWrongTokenCannotStopOrRelease() {
+        let model = makeModel(token: Self.token)
+        defer {
+            model.stop()
+            model.apply(.release(id: "cli-x"))
+        }
+        model.apply(.hold(id: "cli-x", ttl: .seconds(60)))
+        model.start(.seconds(1_800))
+        let wrong = String(repeating: "cd", count: 32)
+
+        #expect(model.open(url("teashot://release?id=cli-x", token: wrong)) == .refusedToken)
+        #expect(model.open(url("teashot://stop", token: wrong)) == .refusedToken)
+        #expect(model.open(url("teashot://extend", token: wrong)) == .refusedToken)
 
         #expect(model.leases.expiries["cli-x"] != nil)
-        #expect(approvals.asked.isEmpty)
-    }
-
-    @Test func allowedAppIsAccepted() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
-        defer {
-            model.stop()
-            model.apply(.release(id: "slack-x"))
-        }
-        model.settings.appDecisions[Self.slackID] = AppDecision(name: "Slack", isAllowed: true)
-
-        model.apply(.hold(id: "slack-x", ttl: .seconds(60)), from: Self.slack)
-        model.apply(.start(.seconds(1_800)), from: Self.slack)
-        #expect(model.leases.expiries["slack-x"] != nil)
         #expect(model.sleepGuard.isActive)
-
-        model.apply(.stop, from: Self.slack)
-
-        #expect(!model.sleepGuard.isActive)
-        #expect(approvals.asked.isEmpty)
-    }
-
-    @Test func deniedAppIsRefusedButCanRelease() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
-        defer {
-            model.stop()
-            model.apply(.release(id: "slack-x"))
-        }
-        model.settings.appDecisions[Self.slackID] = AppDecision(name: "Slack", isAllowed: false)
-
-        model.apply(.hold(id: "slack-y", ttl: .seconds(60)), from: Self.slack)
-        model.apply(.start(nil), from: Self.slack)
-        #expect(model.leases.expiries.isEmpty)
-        #expect(!model.sleepGuard.isActive)
-
-        model.apply(.hold(id: "slack-x", ttl: .seconds(60)))
-        model.start(.seconds(1_800))
-        model.apply(.extend, from: Self.slack)
-        model.apply(.stop, from: Self.slack)
         #expect(model.sleepGuard.duration == .seconds(1_800))
-        #expect(model.sleepGuard.isActive)
-
-        model.apply(.release(id: "slack-x"), from: Self.slack)
-
-        #expect(model.leases.expiries.isEmpty)
-        #expect(approvals.asked.isEmpty)
     }
 
-    @Test func unknownAppIsRefusedAndAskedOnce() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
-        defer { model.stop() }
+    @Test func refusedTokenIsNotCountedAsARefusalWhileListeningIsOff() {
+        let model = AppModel(settings: AppSettings(defaults: defaults), urlToken: Self.token)
 
-        model.apply(.hold(id: "slack-x", ttl: .seconds(60)), from: Self.slack)
-        model.apply(.hold(id: "slack-x", ttl: .seconds(60)), from: Self.slack)
-        model.apply(.start(nil), from: Self.slack)
+        model.open(url("teashot://hold?id=web-x&ttl=60", token: nil))
 
-        #expect(model.leases.expiries.isEmpty)
-        #expect(!model.sleepGuard.isActive)
-        #expect(approvals.asked == [Self.slackID])
-        #expect(model.pendingApprovals == [Self.slackID: "Slack"])
+        #expect(model.refusals.isEmpty)
     }
 
-    @Test func unknownAppCanReleaseWithoutQuestion() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
-        defer { model.apply(.release(id: "slack-x")) }
-        model.apply(.hold(id: "slack-x", ttl: .seconds(60)))
+    @Test func everyURLIsRefusedWithoutATokenFile() {
+        let model = makeModel(token: nil)
 
-        model.apply(.release(id: "slack-x"), from: Self.slack)
+        let outcome = model.open(url("teashot://hold?id=cli-x&ttl=60"))
 
+        #expect(outcome == .refusedToken)
         #expect(model.leases.expiries.isEmpty)
-        #expect(approvals.asked.isEmpty)
     }
 
-    @Test func unknownAppIsRefusedStopWithoutQuestion() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
+    @Test func invalidCommandWithTheTokenIsIgnored() {
+        let model = makeModel(token: Self.token)
+
+        #expect(model.open(url("teashot://hold?id=Bad&ttl=60")) == .unknownCommand)
+        #expect(model.leases.expiries.isEmpty)
+    }
+
+    @Test func stopWithTheTokenStopsTheSession() {
+        let model = makeModel(token: Self.token)
         defer { model.stop() }
         model.start(nil)
 
-        model.apply(.stop, from: Self.slack)
+        model.open(url("teashot://stop"))
 
-        #expect(model.sleepGuard.isActive)
-        #expect(approvals.asked.isEmpty)
-    }
-
-    @Test func listeningOffAsksNoQuestion() {
-        let approvals = ApprovalRecorder()
-        let model = AppModel(settings: AppSettings(defaults: defaults), approvals: approvals)
-
-        model.apply(.hold(id: "slack-x", ttl: .seconds(60)), from: Self.slack)
-
-        #expect(model.leases.expiries.isEmpty)
-        #expect(approvals.asked.isEmpty)
-        #expect(model.pendingApprovals.isEmpty)
-        #expect(model.refusals == ["slack": 1])
-    }
-
-    @Test func answerAllowsTheApp() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
-        defer { model.apply(.release(id: "slack-x")) }
-        model.apply(.hold(id: "slack-x", ttl: .seconds(60)), from: Self.slack)
-
-        approvals.onAnswer?(Self.slackID, "Slack", true)
-        model.apply(.hold(id: "slack-x", ttl: .seconds(60)), from: Self.slack)
-
-        #expect(model.settings.appDecisions[Self.slackID] == AppDecision(name: "Slack", isAllowed: true))
-        #expect(model.pendingApprovals.isEmpty)
-        #expect(model.leases.expiries["slack-x"] != nil)
-    }
-
-    @Test func decidingWithdrawsTheQuestion() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
-        model.apply(.hold(id: "slack-x", ttl: .seconds(60)), from: Self.slack)
-
-        model.decide(app: Self.slackID, name: "Slack", allowed: false)
-
-        #expect(model.settings.appDecisions[Self.slackID] == AppDecision(name: "Slack", isAllowed: false))
-        #expect(model.pendingApprovals.isEmpty)
-        #expect(approvals.withdrawn == [Self.slackID])
-    }
-
-    @Test func openingTheQuestionShowsTheAutomationSettings() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
-        var opened = 0
-        model.onShowAutomation = { opened += 1 }
-
-        approvals.onOpen?()
-
-        #expect(opened == 1)
-    }
-
-    @Test func forgettingAnAppAsksAgain() {
-        let approvals = ApprovalRecorder()
-        let model = makeModel(approvals: approvals)
-        model.decide(app: Self.slackID, name: "Slack", allowed: true)
-
-        model.forget(app: Self.slackID)
-        model.apply(.hold(id: "slack-x", ttl: .seconds(60)), from: Self.slack)
-
-        #expect(model.settings.appDecisions.isEmpty)
-        #expect(model.leases.expiries.isEmpty)
-        #expect(approvals.asked == [Self.slackID])
-    }
-}
-
-private final class ApprovalRecorder: ApprovalAsking {
-    var onAnswer: ((_ id: String, _ name: String, _ allowed: Bool) -> Void)?
-    var onOpen: (() -> Void)?
-    private(set) var asked: [String] = []
-    private(set) var withdrawn: [String] = []
-
-    func ask(app id: String, name: String, in localization: Localization) {
-        asked.append(id)
-    }
-
-    func withdraw(app id: String) {
-        withdrawn.append(id)
+        #expect(!model.sleepGuard.isActive)
     }
 }

@@ -40,7 +40,7 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
             )
         case .otherApp:
             localization(
-                "Open these URLs in the background. The id names your app before its first dash. Renew the lease before its ttl runs out."
+                "Open these URLs in the background, with the token from ~/Library/Application Support/TeaShot/token. The id names your app before its first dash. Renew the lease before its ttl runs out. An app in the App Sandbox cannot read the token."
             )
         }
     }
@@ -64,14 +64,19 @@ nonisolated enum AutomationGuide: String, CaseIterable, Identifiable, Sendable {
             return "teashot integration install rex"
         case .otherApp:
             return """
-                teashot://hold?id=myapp-job42&ttl=600
-                teashot://release?id=myapp-job42
+                token=$(cat "$HOME/Library/Application Support/TeaShot/token")
+                open -g "teashot://hold?id=myapp-job42&ttl=600&token=$token"
+                open -g "teashot://release?id=myapp-job42&token=$token"
 
                 // Swift
+                let tokenFile = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+                    .appending(path: "TeaShot/token")
+                let token = try String(contentsOf: tokenFile, encoding: .utf8)
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
                 let configuration = NSWorkspace.OpenConfiguration()
                 configuration.activates = false
                 NSWorkspace.shared.open(
-                    URL(string: "teashot://hold?id=myapp-job42&ttl=600")!,
+                    URL(string: "teashot://hold?id=myapp-job42&ttl=600&token=\\(token)")!,
                     configuration: configuration)
                 """
         }

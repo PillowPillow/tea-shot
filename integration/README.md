@@ -35,6 +35,6 @@ Xcode copies every file of `integration/` into `TeaShot.app/Contents/Resources/`
 - Exit with status 0 on success, 1 on failure, and 2 for an unknown action.
 - Find its own files from its own folder (`dirname "$0"`), which is `Resources/` in the app.
 - Edit a user's configuration file only to add or remove lines it can recognise again, and never rewrite the file when the edit fails.
-- Keep the Mac awake only through `teashot` or `teashot://` URLs, and only with leases, so that nothing stays awake when the tool or the integration stops.
+- Keep the Mac awake only through `teashot`, and only with leases, so that nothing stays awake when the tool or the integration stops. The `teashot` command adds the token that every `teashot://` URL needs.
 
 TeaShot itself cannot install an integration: the App Sandbox forbids it to write outside its container. The `teashot` command does it, as the user.
