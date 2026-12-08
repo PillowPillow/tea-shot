@@ -4,7 +4,8 @@ An integration connects TeaShot to another tool, such as a terminal or an agent 
 
 ```sh
 teashot integration list                 # every integration and its state
-teashot integration install NAME
+teashot integration install NAME [KEY=VALUE...]
+teashot integration config NAME [KEY=VALUE...]
 teashot integration uninstall NAME
 teashot integration status NAME
 ```
@@ -27,10 +28,11 @@ The folder holds:
 
 Xcode copies every file of `integration/` into `TeaShot.app/Contents/Resources/`, without the folders, so each file name must be unique: use the `teashot-NAME` prefix. The `README.md` files stay out of the app: add each new one to the exceptions of the `integration` folder in the Xcode project (**TeaShot target > Build Phases**, or `membershipExceptions` in `project.pbxproj`). A second `README.md` in the app makes the build fail.
 
-`teashot integration ACTION NAME` runs `sh teashot-integration-NAME ACTION`, with `TEASHOT` set to the path of the `teashot` command. The installer must:
+`teashot integration ACTION NAME [KEY=VALUE...]` runs `sh teashot-integration-NAME ACTION [KEY=VALUE...]`, with `TEASHOT` set to the path of the `teashot` command. Only `install` and `config` take `KEY=VALUE` pairs. The installer must:
 
-- **`install`**: set the integration up, and print one line that says what it did. A second `install` replaces the first one and never duplicates anything.
-- **`uninstall`**: remove everything `install` added, and stop what it started. It succeeds when nothing is installed.
+- **`install`**: set the integration up, and print one line that says what it did. A second `install` replaces the first one and never duplicates anything. `KEY=VALUE` pairs set settings, as `config` does.
+- **`config`**, for an integration with settings: with no pair, print one `KEY=VALUE` line per setting, defaults included. With pairs, check them all, change only those, apply them at once when the integration is installed, then print the settings. A wrong key or value changes nothing and exits with status 2. An integration without settings exits with status 2.
+- **`uninstall`**: remove everything `install` and `config` added, and stop what it started. It succeeds when nothing is installed.
 - **`status`**: print one short line, such as `not installed` or `installed, running`. `teashot integration list` shows that line.
 - Exit with status 0 on success, 1 on failure, and 2 for an unknown action.
 - Find its own files from its own folder (`dirname "$0"`), which is `Resources/` in the app.

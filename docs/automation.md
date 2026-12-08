@@ -87,7 +87,9 @@ teashot hold ID [TTL]       # TTL in seconds, from 10 to 43200, 900 by default
 teashot release ID
 teashot run -- COMMAND...   # hold a lease while COMMAND runs
 teashot integration list    # integrations with other tools, such as rex, and their state
-teashot integration install|uninstall NAME
+teashot integration install NAME [KEY=VALUE...]
+teashot integration config NAME [KEY=VALUE...]   # print or change the settings of an integration
+teashot integration uninstall NAME
 teashot on [MIN]            # start the manual session; MIN is 30, 60, 120, 240, 480 or 720
 teashot extend              # add 30 minutes
 teashot off                 # stop the manual session
@@ -169,7 +171,7 @@ Unverified: these hooks assume that the Codex hook input has a `session_id` fiel
 
 ## Rex
 
-[TeaShot for Rex](../integration/rex/README.md) keeps the Mac awake while any program in a Rex pane reports `working`, with no hook to write. Install it once with `teashot integration install rex`.
+[TeaShot for Rex](../integration/rex/README.md) keeps the Mac awake while any program in a Rex pane reports `working`, with no hook to write. Install it once with `teashot integration install rex`. To keep the Mac awake between the turns of a `/loop`, run `teashot integration config rex linger=600`.
 
 ## Troubleshooting
 
