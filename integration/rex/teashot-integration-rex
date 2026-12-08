@@ -6,6 +6,7 @@ script="$dir/teashot-rex.lua"
 init="${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua"
 marker="-- TeaShot for Rex (teashot integration uninstall rex removes these two lines)"
 lock="$HOME/Library/Caches/teashot-rex.pid"
+lingering="$HOME/Library/Caches/teashot-rex.linger"
 conf="${XDG_CONFIG_HOME:-$HOME/.config}/teashot/rex.conf"
 
 installed() { [ -f "$init" ] && grep -qF "/teashot-rex.lua]])" "$init"; }
@@ -38,6 +39,15 @@ remove_lines() {
 stop_bridge() {
   pid=$(cat "$lock" 2>/dev/null) && ps -o command= -p "$pid" 2>/dev/null | grep -q teashot-rex && kill "$pid"
   rm -f "$lock"
+  # The lingering leases die with the bridge: release them, or they keep the Mac awake up to 12 h.
+  [ -f "$lingering" ] || return 0
+  tool=$(sed -n 's/^teashot //p' "$lingering" | tail -n 1)
+  [ -x "$tool" ] || tool=$TEASHOT
+  now=$(date +%s)
+  sed -n 's/^lease [^ ]* \([^ ]*\) \([0-9]*\)$/\1 \2/p' "$lingering" | while read -r id ends; do
+    if [ "$ends" -gt "$now" ] && [ -x "$tool" ]; then "$tool" release "$id" >/dev/null 2>&1; fi
+  done
+  rm -f "$lingering"
 }
 
 setting() { sed -n "s/^$1=//p" "$conf" 2>/dev/null | tail -n 1; }
@@ -56,15 +66,14 @@ set_settings() {
       linger=0) linger=0 ;;
       linger=*)
         value=${pair#linger=}
-        case "$value" in '' | *[!0123456789]*) value=x ;; esac
-        { [ "$value" != x ] && [ "${#value}" -le 5 ] && [ "$value" -ge 10 ] && [ "$value" -le 43200 ]; } || {
+        case "$value" in '' | *[!0123456789]*) value=x ;; *[!0]*) ;; *) value=0 ;; esac
+        { [ "$value" = 0 ] || { [ "$value" != x ] && [ "${#value}" -le 5 ] && [ "$value" -ge 10 ] && [ "$value" -le 43200 ]; }; } || {
           echo "teashot: linger takes 0 or 10 to 43200 seconds" >&2; exit 2; }
         linger=$value ;;
       blocked=hold | blocked=release) blocked=${pair#blocked=} ;;
       *) echo "teashot: unknown setting $pair; rex takes linger=SECONDS and blocked=hold|release" >&2; exit 2 ;;
     esac
   done
-  # Only the values that differ from the defaults go in the file; with none, the file goes.
   { mkdir -p "$(dirname -- "$conf")" \
     && {
       if [ "${linger:-0}" != 0 ]; then echo "linger=$linger"; fi
